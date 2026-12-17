@@ -93,7 +93,7 @@ Dos instancias de Leaflet comparten los datos: `homeMap` (banda del mapa en Expl
 
 ### Dependencias externas en runtime
 
-Se cargan desde CDNs: Leaflet 1.9.4 y Leaflet.markercluster 1.5.3 (unpkg), Google Fonts (Jost, Manrope, JetBrains Mono, Chakra Petch) y los tiles de Google. Las fotos son locales (`public/img`): `st-*` son fotos de referencia de Wikimedia Commons hasta tener propias, `pk-*` vienen de Padok MX (también de Commons), `ig-*` son el logo y fotos del Instagram de la guardería, `logo-icono*` son los íconos de pestaña y de pantalla de inicio, `sp-*` son los logos de los sponsors de la portada (Pixel Studio, Costa Febre App, Deuce y Tucán News, de los íconos oficiales de cada proyecto), `px-logo` es el logo de Pixel IT de la firma del pie (sale de `landing-pixelit/public/logo-512.png`).
+Se cargan desde CDNs: Leaflet 1.9.4 y Leaflet.markercluster 1.5.3 (unpkg), Google Fonts (Jost, Manrope, JetBrains Mono, Chakra Petch) y los tiles de Google. Las fotos son locales (`public/img`): `st-*` son fotos de referencia de Wikimedia Commons hasta tener propias, `pk-*` vienen de Padok MX (también de Commons), `ig-*` son el logo y fotos del Instagram de la guardería, `logo-icono*` son los íconos de pestaña y de pantalla de inicio, `sp-*` son los logos de los sponsors de la portada (Pixel Studio, Costa Febre App, Deuce y Tucán News, de los íconos oficiales de cada proyecto), `px-studio` es el isotipo de Pixel Studio de la firma del pie (sale de los logos de marca en `pixel studio/Pixel-Studio-logos`).
 
 ## Convenciones
 
