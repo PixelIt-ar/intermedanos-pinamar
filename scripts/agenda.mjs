@@ -5,6 +5,7 @@
 // - agenda.pinamar.gob.ar: la agenda municipal. Es la base; de cada ficha lee los datos schema.org/Event.
 // - TuEntrada, Venti y Eventbrite: suman el link de compra a los eventos que ya están y agregan los que faltan.
 // Passline y Plateanet bloquean a los programas: no se usan.
+// Eventbrite no responde a los servidores de GitHub (405): se actualiza solo al correrlo en una computadora.
 // Si una fuente falla, se conservan sus eventos de la última vez.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '17 9 * * *' # 6:17 de Argentina
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: Publicar aunque no haya eventos nuevos
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: agenda
@@ -26,7 +31,7 @@ jobs:
         id: cambios
         run: git diff --quiet src/js/datos/agenda.js && echo "hay=no" >> "$GITHUB_OUTPUT" || echo "hay=si" >> "$GITHUB_OUTPUT"
       - name: Chequear que la página arma bien
-        if: steps.cambios.outputs.hay == 'si'
+        if: steps.cambios.outputs.hay == 'si' || inputs.publicar
         run: npm run build
       - name: Guardar en main
         if: steps.cambios.outputs.hay == 'si'
@@ -36,7 +41,7 @@ jobs:
           git commit -m "chore: actualizar la agenda de eventos" src/js/datos/agenda.js
           git push
       - name: Publicar
-        if: steps.cambios.outputs.hay == 'si'
+        if: steps.cambios.outputs.hay == 'si' || inputs.publicar
         run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
