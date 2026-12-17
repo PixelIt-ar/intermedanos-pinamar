@@ -14,7 +14,7 @@
 .place__btns { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 6px; }
 /* Contacto propio de cada lugar */
 .cts { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 2px; }
-.ct { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 12.5px; font-weight: 600; color: var(--solis-charcoal); text-decoration: none; }
+.ct { background: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 12.5px; font-weight: 600; color: var(--solis-charcoal); text-decoration: none; }
 .ct .ic { font-size: 15px; }
 .ct:first-child { background: var(--solis-terracotta); border-color: transparent; color: var(--solis-action-ink); }
 .ct:hover { border-color: var(--solis-charcoal); }

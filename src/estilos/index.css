@@ -15,6 +15,7 @@
 @import "./explorar/billboard.css";
 @import "./explorar/feed.css";
 @import "./explorar/mapa.css";
+@import "./explorar/duenos.css";
 @import "./explorar/info-util.css";
 @import "./explorar/cierre.css";
 @import "./pestanas/comun.css";
@@ -23,6 +24,7 @@
 @import "./pestanas/mapa.css";
 @import "./pestanas/mi-dia.css";
 @import "./pestanas/padok.css";
+@import "./pestanas/cuenta.css";
 @import "./dock.css";
 @import "./modales.css";
 @import "./aviso.css";

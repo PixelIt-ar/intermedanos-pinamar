@@ -10,7 +10,7 @@ export function updateTopState() {
 }
 
 export function switchTab(tabId) {
-  const tabs = ['discover', 'agenda', 'gastro', 'mapa', 'midia', 'padok', 'guia'];
+  const tabs = ['discover', 'agenda', 'gastro', 'mapa', 'midia', 'padok', 'guia', 'cuenta'];
   tabs.forEach(function (t) {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('hidden-el', t !== tabId);

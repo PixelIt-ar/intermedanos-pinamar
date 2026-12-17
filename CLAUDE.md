@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es esto
 
-La súper-app "Intermédanos × Pinamar" (guardería de cuatris y UTV, travesías, agenda, mapa propio de Pinamar, Ostende, Valeria y Cariló, feed de paradores y platos, itinerario "Mi día", avisos de sponsors) publicada como Cloudflare Worker con Static Assets. Es un front-end informativo, sin backend ni bindings de datos (KV/D1/R2): **la app no toma reservas**. Muestra qué hay y deriva al WhatsApp, la web, el Instagram o el teléfono propio de cada lugar, y a la ficha oficial de cada evento. No usar Bera ni inventar confirmaciones ("reserva confirmada").
+La súper-app "Intermédanos × Pinamar" (guardería de cuatris y UTV, travesías, agenda, mapa propio de Pinamar, Ostende, Valeria y Cariló, feed de paradores y platos, itinerario "Mi día", avisos de sponsors) publicada como Cloudflare Worker con Static Assets. La guía es informativa para todos los lugares y, además, hay cuentas con una API propia sobre D1: las personas guardan su día y piden reservas; los titulares reclaman su lugar (o agregan uno) y las responden. **Solo reciben reservas los lugares con titular aprobado que las activó**; el resto muestra qué hay y deriva al WhatsApp, la web, el Instagram o el teléfono propio de cada lugar, y a la ficha oficial de cada evento. No usar Bera ni inventar confirmaciones ("reserva confirmada").
 
 URL en vivo: https://intermedanospinamar.com. También responden https://intermedanos.com, los dos con `www` y la URL del Worker (https://intermedanos-pinamar.pixelautomationar.workers.dev). Los dominios son custom domains del Worker (`routes` en `wrangler.jsonc`, zonas en la misma cuenta de Cloudflare): wrangler crea sus registros DNS al publicar.
 
@@ -14,6 +14,8 @@ URL en vivo: https://intermedanospinamar.com. También responden https://interme
 npm install        # wrangler y esbuild
 npm run build      # arma dist/ y corre los chequeos (wrangler lo hace solo antes de dev y deploy)
 npm run agenda     # trae los eventos por venir de la agenda municipal a datos/agenda.js (correrlo seguido y publicar)
+npm run db         # crea o actualiza las tablas en la base local (npm run db:prod en la real, antes de publicar)
+npm run probar     # prueba la API contra el servidor local (-- http://127.0.0.1:PUERTO); necesita .dev.vars con ADMIN_KEY
 npm run dev        # wrangler dev — servidor local; vuelve a armar dist/ cuando cambia src/ o public/
 npm run deploy     # wrangler deploy — publica directo en los dominios en vivo y en workers.dev (no hay entorno de staging)
 ```
@@ -24,7 +26,8 @@ No hay tests ni linter. `npm run build` es el chequeo: falla si un ícono no exi
 
 ```
 src/
-  worker.js          Worker: /api/health y futuras rutas /api/*; cualquier otra ruta devuelve la app
+  worker.js          Worker: manda /api/* a api/; cualquier otra ruta devuelve la app
+  api/               API: index (rutas, cuentas), lugares (titulares, fichas, aprobación), reservas, util (claves, sesiones, límites)
   pagina/            HTML: index.html (esqueleto + <head>) y los parciales que incluye
     iconos.html        sprite SVG
     barra.html, pie.html, dock.html
@@ -38,7 +41,8 @@ src/
     main.js            entrada: window, delegación de clics y primer render
     datos/             lugares, directorio, rubros, feed, agenda, mi día, créditos de fotos
     base/              utils (esc, icon, búsquedas, conteos) y ui (pestañas, modales, avisos, tema)
-    modulos/           mapa, filtros, guía, contacto, agenda, feed, mi día, reservas, varios
+    modulos/           mapa, filtros, guía, contacto, agenda, feed, mi día, cuenta, duenos, pedidos, fichas, reservas, varios
+migrations/          tablas de D1
 public/img/          fotos y logo (se copian tal cual)
 scripts/build.mjs    arma dist/ y chequea
 scripts/agenda.mjs   genera src/js/datos/agenda.js (npm run agenda)
@@ -49,7 +53,17 @@ dist/                generado (no se commitea): index.html, app.js, app.css, img
 
 ### Build y publicación
 
-`scripts/build.mjs` reemplaza cada `<!-- incluir: ruta -->` de `src/pagina/` por ese archivo (rutas relativas a `src/pagina/`, pueden anidarse), empaqueta `src/js/main.js` en `dist/app.js` y `src/estilos/index.css` en `dist/app.css` con esbuild, y copia `public/`. `wrangler.jsonc` lo corre como build propio antes de dev y deploy. Cloudflare sirve `dist/` directo (la página en `/` es `dist/index.html`); al Worker solo llegan las rutas que no son un archivo. Los endpoints nuevos van en `src/worker.js` bajo `/api/`.
+`scripts/build.mjs` reemplaza cada `<!-- incluir: ruta -->` de `src/pagina/` por ese archivo (rutas relativas a `src/pagina/`, pueden anidarse), empaqueta `src/js/main.js` en `dist/app.js` y `src/estilos/index.css` en `dist/app.css` con esbuild, y copia `public/`. `wrangler.jsonc` lo corre como build propio antes de dev y deploy. Cloudflare sirve `dist/` directo (la página en `/` es `dist/index.html`); al Worker solo llegan las rutas que no son un archivo. Los endpoints nuevos van en `src/api/`.
+
+### Cuentas, titulares y reservas
+
+- Base D1 (`DB`), tablas en `migrations/`: `usuarios`, `sesiones` (guarda el SHA-256 del token), `lugares` (cambios a fichas y lugares nuevos `n1`, `n2`...), `titulares` (pedidos de administración con su código), `reservas`, `intentos` (límites).
+- Los `id` de `FULL_GUIA_DATA` son la clave de titulares y reservas: no renumerarlos ni reusarlos nunca.
+- Contraseñas con PBKDF2 (100.000 vueltas, el tope de Workers) y cookie `HttpOnly; Secure; SameSite=Lax`. Todo pedido que escribe exige el encabezado `x-req: 1` y el mismo origen. Cada ruta verifica que la persona sea titular o dueña de la reserva: al sumar una, agregar su caso en `scripts/probar-api.mjs`.
+- Aprobar un lugar es manual, desde "Mi cuenta" de quien administra: se le pide el código de 4 números al contacto **publicado** (no al que escribió quien pide). La administración se activa una vez en `/#admin` con el secreto `ADMIN_KEY`.
+- No hay envío de correos: los avisos son links de WhatsApp con el mensaje escrito y el número de pendientes en la barra. Tampoco hay recuperación de contraseña.
+- En el cliente: `sesion.yo` (`modulos/cuenta.js`) es la cuenta; `conCuenta(accion)` pide ingresar y después sigue. `cargarFichas()` suma a la guía lo que cargaron los titulares. Los formularios usan `enviarFormulario(ev, accion)` (`base/api.js`).
+- Links para compartir: `/#tengo-un-lugar`, `/#cuenta`. La sesión es por dominio: los otros tres redirigen a intermedanospinamar.com.
 
 ### JS del cliente
 
@@ -63,7 +77,7 @@ dist/                generado (no se commitea): index.html, app.js, app.css, img
 
 ### Modelo de datos del cliente (`src/js/datos/`)
 
-Todo el estado es JS en memoria y se pierde al recargar. Login, SOS, alertas, publicidad y suscripción por WhatsApp están simulados: mutan un array o el DOM y muestran un aviso con `quickAction(msg)`. Los turnos de travesías y "Programar salida" abren el WhatsApp de la guardería con el pedido escrito (`escribirALaGuarderia()` en `modulos/contacto.js`). Un poco de estado compartido vive en `window.__*` (pin elegido, filtros del feed), inicializado en `main.js`.
+Mi día y los guardados se conservan en el navegador o, con cuenta, en el servidor (`modulos/mi-dia.js`); el resto es JS en memoria. SOS, alertas, publicidad y suscripción por WhatsApp están simulados: mutan un array o el DOM y muestran un aviso con `quickAction(msg)`. Los turnos de travesías y "Programar salida" abren el WhatsApp de la guardería con el pedido escrito (`escribirALaGuarderia()` en `modulos/contacto.js`). Un poco de estado compartido vive en `window.__*` (pin elegido, filtros del feed), inicializado en `main.js`.
 
 - `FULL_GUIA_DATA` (`lugares.js` + `directorio.js`) — todos los lugares (hoy 488). Única fuente de verdad para los dos mapas, la lista del mapa, la leyenda y la Guía. El `id` es una letra de rubro más un número (`g` guardería, `p` parador, `r` restaurante, `k` café o heladería, `b` bar, `m` gomería, `s` súper, `e` estación, `a` alojamiento, `x` actividad, `c` cultura, `i` servicios e info útil). `cat` es la clave de rubro de `CATS` (`rubros.js`: nombre, ícono y colores). `localidad` se deduce de `addr` con `inferLocalidad()`. `approx: true` marca lugares ubicados solo por la calle: la Guía y el mapa lo avisan. Sin `lat`/`lng` el lugar no tiene pin: sale solo en la Guía y `focusPinInsideOurWeb` abre su ficha.
 - `directorio.js` — paradores, gastronomía y alojamiento, de las listas de Turismo de Pinamar (pinamar.tur.ar, noviembre de 2026). Contacto en `wa` y `tel` (10 dígitos, sin 0 ni 15), `ig` (usuario) y `web`; `contactosDe(item)` (`modulos/contacto.js`) los ordena y arma los links. Solo datos publicados por el lugar o por Turismo: no inventar teléfonos ni descripciones. Ojo con Georef para ubicar alturas en Pinamar: numera mal muchas calles (las esquinas sí sirven); contrastar con OpenStreetMap.
@@ -84,7 +98,7 @@ Dos instancias de Leaflet comparten los datos: `homeMap` (banda del mapa en Expl
 
 ### Pestañas, modales y temas
 
-- Las pestañas son `<section id="tab-<nombre>">` que `switchTab(nombre)` (`base/ui.js`) muestra u oculta con `.hidden-el`; la lista está fija en esa función (`discover`, `agenda`, `gastro`, `mapa`, `midia`, `padok`, `guia`). Una pestaña nueva necesita: su parcial en `src/pagina/pestanas/` incluido desde `index.html`, su CSS en `src/estilos/pestanas/` importado en `index.css`, una entrada en la lista de `switchTab`, un botón en `barra.html` (`data-tab`) y una entrada en `modales/menu.html`.
+- Las pestañas son `<section id="tab-<nombre>">` que `switchTab(nombre)` (`base/ui.js`) muestra u oculta con `.hidden-el`; la lista está fija en esa función (`discover`, `agenda`, `gastro`, `mapa`, `midia`, `padok`, `guia`, `cuenta`). Una pestaña nueva necesita: su parcial en `src/pagina/pestanas/` incluido desde `index.html`, su CSS en `src/estilos/pestanas/` importado en `index.css`, una entrada en la lista de `switchTab`, un botón en `barra.html` (`data-tab`) y una entrada en `modales/menu.html`.
 - El dock del celular (debajo de 1024 px) expone Inicio, Agenda, Mapa y Mi día; el resto está en el menú (ícono ☰ de la barra).
 - La barra es fija y transparente sobre la portada (`body.at-hero`, lo maneja `updateTopState()` con el scroll).
 - Los modales son `<div id="<nombre>-modal" class="modal hidden-el">` con un `.sheet` adentro (hoja inferior en el celular, panel centrado en escritorio), uno por archivo en `src/pagina/modales/`; se abren y cierran con `openModal(id)` / `closeModal(id)`. 

@@ -1,0 +1,11 @@
+<div id="borrar-modal" class="modal hidden-el" onclick="if(event.target===this)closeModal('borrar-modal')">
+  <div class="sheet"><i class="sheet__handle"></i>
+    <div class="sheet__head"><div><span class="eyebrow">Mi cuenta</span><h3 class="h3">Borrar mi cuenta</h3></div><button class="close-btn" onclick="closeModal('borrar-modal')" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <p>Se borran tus datos, tu día y tus lugares. Los pedidos que hiciste se cancelan y quedan sin tu nombre ni tu teléfono. No se puede deshacer.</p>
+    <form onsubmit="borrarMiCuenta(event)">
+      <div class="fields"><div class="field"><label for="borrar-clave">Tu contraseña</label><input id="borrar-clave" name="clave" type="password" autocomplete="current-password" required></div></div>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn sos block">borrar todo</button>
+    </form>
+  </div>
+</div>

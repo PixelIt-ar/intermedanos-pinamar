@@ -1,0 +1,24 @@
+<div id="reserva-modal" class="modal hidden-el" onclick="if(event.target===this)closeModal('reserva-modal')">
+  <div class="sheet"><i class="sheet__handle"></i>
+    <div class="sheet__head"><div><span class="eyebrow">Pedir reserva</span><h3 class="h3" id="reserva-lugar">Lugar</h3></div><button class="close-btn" onclick="closeModal('reserva-modal')" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <form id="reserva-form" onsubmit="enviarReserva(event)">
+      <div class="fields">
+        <div class="two">
+          <div class="field"><label for="reserva-desde" id="reserva-desde-lbl">Día</label><input id="reserva-desde" name="desde" type="date" required></div>
+          <div class="field" data-noches="si"><label for="reserva-hasta">Salida</label><input id="reserva-hasta" name="hasta" type="date"></div>
+          <div class="field" data-noches="no"><label for="reserva-hora">Horario</label><input id="reserva-hora" name="hora" type="time"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="reserva-personas">Personas</label><input id="reserva-personas" name="personas" type="number" min="1" max="60" value="2" required></div>
+          <div class="field"><label for="reserva-tel">Tu teléfono</label><input id="reserva-tel" name="tel" type="tel" maxlength="30" required></div>
+        </div>
+        <div class="field"><label for="reserva-nombre">A nombre de</label><input id="reserva-nombre" name="nombre" type="text" maxlength="80" required></div>
+        <div class="field"><label for="reserva-nota">Algo que tengan que saber (opcional)</label><input id="reserva-nota" name="nota" type="text" maxlength="300" placeholder="Silla para bebé, cochera, mascota…"></div>
+      </div>
+      <p class="small">El lugar recibe tu nombre, tu teléfono y el pedido, y te responde si tiene lugar.</p>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn block">enviar el pedido</button>
+    </form>
+    <div id="reserva-lista" class="stack hidden-el"></div>
+  </div>
+</div>

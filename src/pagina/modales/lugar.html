@@ -1,0 +1,33 @@
+<div id="lugar-modal" class="modal hidden-el" onclick="if(event.target===this)closeModal('lugar-modal')">
+  <div class="sheet"><i class="sheet__handle"></i>
+    <div class="sheet__head"><div><span class="eyebrow">Ficha del lugar</span><h3 class="h3" id="lugar-titulo">Agregá tu lugar</h3></div><button class="close-btn" onclick="closeModal('lugar-modal')" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <form id="lugar-form" onsubmit="enviarFicha(event)">
+      <div class="fields">
+        <div class="field" data-solo-nuevo><label for="lugar-name">Nombre</label><input id="lugar-name" name="name" type="text" maxlength="80"></div>
+        <div class="two" data-solo-nuevo>
+          <div class="field"><label for="lugar-cat">Rubro</label><select id="lugar-cat" name="cat"><option value="alojamiento">Alojamiento</option><option value="parador">Parador o balneario</option><option value="restaurante">Restaurante</option><option value="cafe">Café o heladería</option><option value="bar">Bar</option><option value="actividad">Actividad o excursión</option><option value="guarderia">Guardería</option><option value="gomeria">Gomería</option><option value="supermercado">Súper o almacén</option><option value="estacion">Estación de servicio</option><option value="cultura">Espacio cultural</option><option value="servicio">Otro servicio</option></select></div>
+          <div class="field"><label for="lugar-loc">Localidad</label><select id="lugar-loc" name="localidad"><option value="pinamar">Pinamar</option><option value="ostende">Ostende</option><option value="valeria">Valeria del Mar</option><option value="carilo">Cariló</option></select></div>
+        </div>
+        <div class="field" data-solo-nuevo><label for="lugar-addr">Dirección</label><input id="lugar-addr" name="addr" type="text" maxlength="120" placeholder="Av. Bunge 1234"></div>
+        <div class="field"><label for="lugar-info">Descripción</label><textarea id="lugar-info" name="info" maxlength="300" rows="3" placeholder="Qué ofrecen, en una o dos frases"></textarea></div>
+        <div class="field"><label for="lugar-horario">Horarios</label><input id="lugar-horario" name="horario" type="text" maxlength="120" placeholder="Todos los días de 9 a 20"></div>
+        <div class="two">
+          <div class="field"><label for="lugar-wa">WhatsApp</label><input id="lugar-wa" name="wa" type="tel" maxlength="30"></div>
+          <div class="field"><label for="lugar-tel">Teléfono</label><input id="lugar-tel" name="tel" type="tel" maxlength="30"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="lugar-ig">Instagram</label><input id="lugar-ig" name="ig" type="text" maxlength="120" placeholder="@milugar"></div>
+          <div class="field"><label for="lugar-web">Web</label><input id="lugar-web" name="web" type="text" maxlength="200"></div>
+        </div>
+        <div class="field"><label>Ubicación: tocá el mapa para marcarla</label><div id="lugar-mapa" class="mapa-pin"></div><input type="hidden" name="lat"><input type="hidden" name="lng"></div>
+        <label class="check" data-solo-edicion><input type="checkbox" name="reservas"><span><b>Recibir reservas desde la app.</b> Cada pedido te aparece en "Mi cuenta" y lo confirmás vos.</span></label>
+        <div class="two" data-solo-nuevo>
+          <div class="field"><label for="lugar-cargo">¿Qué sos del lugar?</label><input id="lugar-cargo" name="cargo" type="text" maxlength="60" placeholder="Dueño, encargada…"></div>
+          <div class="field"><label for="lugar-contacto">Tu teléfono</label><input id="lugar-contacto" name="telContacto" type="tel" maxlength="30"></div>
+        </div>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn block" id="lugar-boton">enviar para aprobar</button>
+    </form>
+  </div>
+</div>

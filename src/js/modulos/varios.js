@@ -1,4 +1,4 @@
-// Sponsors, plan por voz (Hark), ingreso simulado y créditos de las fotos.
+// Sponsors, plan por voz (Hark) y créditos de las fotos.
 
 import { PHOTO_CREDITS } from '../datos/creditos.js';
 import { closeModal, openModal, quickAction } from '../base/ui.js';
@@ -16,12 +16,6 @@ export function executeHarkVoicePlan() {
   closeModal('hark-modal');
   addPlaceToMyDay('Salida en UTV pedida por voz', 'Can-Am en la puerta a las 15:00 con 14 PSI', 'g1', '15:00 hs');
   addPlaceToMyDay('Atardecer en Kota Beach', 'Club de playa en Pinamar Norte', 'p1', '18:30 hs');
-}
-
-export function signInUser(provider) {
-  closeModal('login-modal');
-  document.getElementById('top-auth-label').textContent = 'invitado';
-  quickAction('Sesión de demo iniciada con ' + provider);
 }
 
 export function renderCredits() {

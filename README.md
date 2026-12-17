@@ -9,14 +9,17 @@
 1. **Guardería Intermédanos (Corvina 2047):** guardería, alquileres, lavados, service, traslados y ventas de cuatris y UTV (lunes a lunes, 9:30 a 20:30). Salida en la puerta con presión de arena (12/14/18 PSI), turnos para las dos travesías guiadas (Off road de 2 hs y Jornada completa) y baliza SOS en el mapa.
 2. **Mapa propio sin salir de la web:** capa de calles oscura o satélite y todos los lugares de la guía agrupados con número. Los conteos se calculan desde los datos.
 3. **Agenda:** los eventos por venir de la agenda municipal y las ticketeras (TuEntrada, Venti, Eventbrite), con filtros por fecha, localidad y categoría, y link para comprar o a la ficha oficial. Se actualiza sola todos los días (`.github/workflows/agenda.yml`) o a mano con `npm run agenda`.
-4. **Guía:** casi 500 lugares de Pinamar, Ostende, Valeria del Mar y Cariló (balnearios, gastronomía, alojamiento, actividades y servicios), cada uno con su WhatsApp, web, Instagram o teléfono. La app informa y deriva: no toma reservas.
+4. **Guía:** casi 500 lugares de Pinamar, Ostende, Valeria del Mar y Cariló (balnearios, gastronomía, alojamiento, actividades y servicios), cada uno con su WhatsApp, web, Instagram o teléfono.
 5. **Feed de paradores y platos:** guardados, contacto directo con cada lugar y armado de **Mi día**.
 6. **Padok MX & Frontera Live:** stream, clínicas de arena y la promo de [Padok MX](https://padok.pixelit.ar): franja del Enduro del Verano 2027 en la portada, podio de pilotos y accesos a la app.
 7. **Espacios comerciales:** fila de sponsors con logo, billboard con foto y tarjeta destacada en el feed.
 
+8. **Cuentas y reservas:** las personas guardan su día y piden reservas; los dueños reclaman su lugar del listado (o agregan uno), editan su ficha y responden los pedidos. Cada titular se valida a mano antes de darle acceso.
+
 ## Código
 
 ```
+src/api/       API del Worker: cuentas, titulares y reservas (base D1, tablas en migrations/)
 src/pagina/    HTML en parciales: barra, una por pestaña, secciones de la portada, modales
 src/estilos/   CSS por sección (index.css define el orden)
 src/js/        módulos: datos/, base/ y modulos/ (mapa, agenda, guía, feed, reservas...)

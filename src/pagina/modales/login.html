@@ -1,7 +1,17 @@
 <div id="login-modal" class="modal hidden-el" onclick="if(event.target===this)closeModal('login-modal')">
   <div class="sheet"><i class="sheet__handle"></i>
-    <div class="sheet__head"><div><span class="eyebrow">Pixel ID × Intermédanos</span><h3 class="h3">Ingresá</h3></div><button class="close-btn" onclick="closeModal('login-modal')" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
-    <p>Vinculá tu box de la guardería, y tu pase QR Sauch. Es una demo: no se piden datos.</p>
-    <div class="stack" style="margin-top:16px"><button class="pill block" style="height:50px" onclick="signInUser('Google', 'invitado@demo')">continuar con Google</button><button class="btn block" style="height:50px;background:var(--solis-charcoal);color:var(--solis-ivory);box-shadow:none" onclick="signInUser('Apple', 'invitado@demo')">continuar con Apple</button></div>
+    <div class="sheet__head"><div><span class="eyebrow">Intermédanos Pinamar</span><h3 class="h3" id="ingreso-titulo">Creá tu cuenta</h3></div><button class="close-btn" onclick="closeModal('login-modal')" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <p id="ingreso-bajada"></p>
+    <form onsubmit="enviarIngreso(event)">
+      <div class="fields">
+        <div class="field" data-solo-crear><label for="ingreso-nombre">Nombre y apellido</label><input id="ingreso-nombre" name="nombre" type="text" autocomplete="name" maxlength="80"></div>
+        <div class="field"><label for="ingreso-email">Correo</label><input id="ingreso-email" name="email" type="email" autocomplete="email" required maxlength="120"></div>
+        <div class="field" data-solo-crear><label for="ingreso-tel">Teléfono (opcional)</label><input id="ingreso-tel" name="tel" type="tel" autocomplete="tel" placeholder="2254 48 1234" maxlength="30"></div>
+        <div class="field"><label for="ingreso-clave">Contraseña</label><input id="ingreso-clave" name="clave" type="password" required minlength="8" maxlength="200" placeholder="8 caracteres o más"></div>
+        <label class="check" data-solo-crear><input type="checkbox" name="acepta"><span>Acepto la <button type="button" class="link" onclick="openModal('privacidad-modal')">política de privacidad</button></span></label>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="stack"><button type="submit" class="btn block" id="ingreso-boton">crear mi cuenta</button><button type="button" class="pill block" id="ingreso-cambio" onclick="cambiarIngreso()">Ya tengo cuenta</button></div>
+    </form>
   </div>
 </div>

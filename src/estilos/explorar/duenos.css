@@ -1,0 +1,4 @@
+/* Invitación a quienes tienen un lugar */
+.duenos { border-top: 1px solid var(--border); padding: 44px 0; background: var(--solis-cream); }
+.duenos__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.duenos .small { margin-top: 8px; max-width: 560px; }

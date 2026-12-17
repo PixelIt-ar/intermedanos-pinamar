@@ -1,0 +1,21 @@
+<div id="titular-modal" class="modal hidden-el" onclick="if(event.target===this)closeModal('titular-modal')">
+  <div class="sheet"><i class="sheet__handle"></i>
+    <div class="sheet__head"><div><span class="eyebrow">Tengo un lugar</span><h3 class="h3">¿Cuál es tu lugar?</h3></div><button class="close-btn" onclick="closeModal('titular-modal')" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div id="titular-paso1">
+      <p>Buscalo en el listado y elegilo. Si no está, lo podés agregar.</p>
+      <div class="search" style="margin:14px 0 8px;width:100%"><svg class="ic"><use href="#i-search"/></svg><input id="titular-buscar" type="text" oninput="buscarMiLugar()" placeholder="Nombre del hotel, parador, restaurante…" aria-label="Buscar mi lugar"></div>
+      <div id="titular-lista"></div>
+      <button class="pill block" style="margin-top:12px" onclick="abrirFicha('')"><svg class="ic"><use href="#i-plus"/></svg>no está en el listado: agregarlo</button>
+    </div>
+    <form id="titular-form" class="hidden-el" onsubmit="enviarTitular(event)">
+      <div class="note"><span><b id="titular-nombre"></b><br><span id="titular-dir"></span></span><button type="button" class="link" onclick="elegirMiLugar('')">cambiar</button></div>
+      <div class="fields">
+        <div class="field"><label for="titular-cargo">¿Qué sos del lugar?</label><input id="titular-cargo" name="cargo" type="text" maxlength="60" placeholder="Dueño, encargada, gerente…" required></div>
+        <div class="field"><label for="titular-tel">Tu teléfono</label><input id="titular-tel" name="telContacto" type="tel" maxlength="30" placeholder="2254 48 1234" required></div>
+      </div>
+      <p class="small">Antes de darte el acceso vamos a confirmar que el lugar es tuyo, por el contacto que tiene publicado.</p>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn block">pedir la administración</button>
+    </form>
+  </div>
+</div>

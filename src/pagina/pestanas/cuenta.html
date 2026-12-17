@@ -1,0 +1,9 @@
+<!-- VISTA 8: MI CUENTA. La arma renderCuenta() (js/modulos/cuenta.js): reservas, lugares y, si corresponde, validaciones -->
+<section id="tab-cuenta" class="hidden-el">
+  <div class="wrap" style="padding-bottom:56px">
+    <div class="page-head"><div><p class="eyebrow">Mi cuenta</p><h1 class="h3" id="cuenta-titulo">Tu cuenta en Intermédanos</h1></div><div class="page-tools"><button class="pill hidden-el" id="cuenta-salir" onclick="salirDeLaCuenta()">salir</button></div></div>
+    <!-- Se muestra solo entrando a /#admin: activa la administración con el secreto ADMIN_KEY -->
+    <form id="admin-clave" class="side-card hidden-el" onsubmit="activarAdmin(event)"><div class="field"><label for="admin-clave-input">Clave de administración</label><input id="admin-clave-input" name="clave" type="password" autocomplete="off" required></div><p class="form-error" role="alert"></p><button type="submit" class="btn" style="justify-self:start">activar</button></form>
+    <div id="cuenta-box"></div>
+  </div>
+</section>

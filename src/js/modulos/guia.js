@@ -50,17 +50,20 @@ export function renderFullGuia(sigue) {
   box.innerHTML = list.slice(0, guiaVisibles).map(function (item) {
     const c = catOf(item);
     const cta = popupCta(item);
-    const contacto = contactosHtml(item, 'ct');
+    const contacto = (item.reservas ? '<button class="ct" data-act="reservar" data-id="' + esc(item.id) + '">' + icon('cal') + 'Reservar</button>' : '') + contactosHtml(item, 'ct');
     return '<article class="place">' +
       '<div class="place__top"><span class="cat"><i style="background:' + c.color + '"></i>' + esc(item.badge) + '</span><em>' + (LOC_LABEL[item.localidad] || '') + '</em></div>' +
       '<h3 class="place__name">' + esc(item.name) + '</h3>' +
       '<p class="place__addr">' + esc(item.addr) + '</p>' +
       (item.info ? '<p class="place__txt">' + esc(item.info) + '</p>' : '') +
+      (item.horario ? '<p class="place__txt">' + esc(item.horario) + '</p>' : '') +
+      (item.verificado ? '<p class="place__approx verif">Ficha verificada por el lugar</p>' : '') +
       (item.approx ? '<p class="place__approx">Ubicación aproximada</p>' : '') +
       (contacto ? '<div class="cts">' + contacto + '</div>' : '') +
       '<div class="place__btns">' + (item.lat ? '<button class="link" data-act="pin" data-id="' + item.id + '">ver en el mapa ' + icon('arrow') + '</button>' : '') +
         (cta ? '<button class="link" data-act="place-cta" data-id="' + item.id + '">' + cta.t.toLowerCase() + '</button>' : '') +
-        '<button class="link" data-act="place-day" data-id="' + item.id + '">+ mi día</button></div>' +
+        '<button class="link" data-act="place-day" data-id="' + item.id + '">+ mi día</button>' +
+        (item.verificado ? '' : '<button class="link suave" data-act="soy-dueno" data-id="' + esc(item.id) + '">¿es tuyo?</button>') + '</div>' +
     '</article>';
   }).join('') || '<p class="ag-empty">No encontramos lugares con ese filtro.</p>';
 }

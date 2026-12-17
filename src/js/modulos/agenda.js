@@ -10,10 +10,10 @@ let agendaLoc = 'ALL';
 let agendaCat = 'ALL';
 
 // Fechas como texto aaaa-mm-dd: se comparan y ordenan solas, sin líos de zona horaria
-function diaIso(suma) { const d = new Date(); d.setDate(d.getDate() + (suma || 0)); return d.toLocaleDateString('sv-SE'); }
-function diaLargo(iso) {
+export function diaIso(suma) { const d = new Date(); d.setDate(d.getDate() + (suma || 0)); return d.toLocaleDateString('sv-SE'); }
+export function diaLargo(iso) {
   const p = iso.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]);
-  return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
 }
 function proximos() { const hoy = diaIso(); return AGENDA_EVENTS.filter(function (ev) { return ev.date >= hoy; }); }
 
@@ -86,6 +86,5 @@ export function setAgendaLoc(l, btn) { agendaLoc = l; setSegActive(btn); renderA
 export function setAgendaCat(c, btn) { agendaCat = c; setSegActive(btn); renderAgenda(); }
 
 export function addEventToMyDay(ev) {
-  const t = ev.time.indexOf(':') > -1 ? ev.time + ' hs' : 'A conf.';
-  addPlaceToMyDay(ev.title, ev.place + ' · ' + diaLargo(ev.date), ev.pinId || null, t);
+  addPlaceToMyDay(ev.title, ev.place, ev.pinId || null, ev.time, ev.date);
 }

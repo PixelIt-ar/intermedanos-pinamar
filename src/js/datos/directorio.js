@@ -3,6 +3,7 @@
 // noviembre de 2026. La Deriva y El Límite no están en esas listas: salen de OpenStreetMap.
 // Ubicaciones: Georef (datos.gob.ar) y OpenStreetMap; approx = calculada por la calle. Sin lat/lng = sin pin.
 // tel y wa van sin 0 ni 15 (2254482921); ig es el usuario de Instagram; loc es la localidad.
+// OJO: los id son la clave de las reservas y los titulares en la base. No renumerar ni reusar: lo nuevo va al final.
 export const DIRECTORIO = [
   // PARADORES Y BALNEARIOS (49)
   { id: 'p15', cat: 'parador', localidad: 'pinamar', lat: -37.09735, lng: -56.83864, badge: 'BALNEARIO', name: 'Alba Pinamar', addr: 'Av. del Mar y Retama, Pinamar', info: '', tel: '2254489787', ig: 'alba.pinamar' },

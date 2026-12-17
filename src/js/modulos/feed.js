@@ -5,6 +5,7 @@ import { closeModal, quickAction } from '../base/ui.js';
 import { esc, findFeed, findPlace, icon, setSegActive } from '../base/utils.js';
 import { contactoLink, contactosDe } from './contacto.js';
 import { focusPinInsideOurWeb } from './mapa.js';
+import { guardarMiDia } from './mi-dia.js';
 import { padokUrl } from './padok.js';
 import { bookTravesia } from './reservas.js';
 
@@ -53,6 +54,7 @@ export function toggleCardSaved(id) {
   if (!item) return;
   item.saved = !item.saved;
   rerenderFeeds();
+  guardarMiDia();
   quickAction(item.saved ? 'Guardado en tus favoritos' : 'Quitado de tus guardados');
 }
 

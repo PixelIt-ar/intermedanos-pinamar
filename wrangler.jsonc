@@ -17,5 +17,13 @@
   "build": { "command": "node scripts/build.mjs", "watch_dir": ["src", "public"] },
   // Cloudflare sirve directo lo que está en dist/ (página, app.js, app.css, fotos).
   // Las rutas que no son un archivo (la API) van al Worker.
-  "assets": { "directory": "./dist", "binding": "ASSETS" }
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // Cuentas, titulares y reservas. Las tablas están en migrations/ (npm run db en local, npm run db:prod en la real).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "intermedanos-app", "database_id": "d2286caf-da5a-47f5-bf2d-6ffb4ba0be6f", "migrations_dir": "migrations" }
+  ],
+  // La base está en el este de Norteamérica (la más cercana a Argentina). Smart Placement
+  // corre el Worker cerca de ella si conviene; las páginas y fotos se siguen sirviendo desde el borde.
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
 }

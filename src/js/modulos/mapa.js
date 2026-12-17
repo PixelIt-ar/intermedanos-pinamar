@@ -10,6 +10,7 @@ import { contactoLink, contactosDe, contactosHtml } from './contacto.js';
 import { renderCategoryChips } from './filtros.js';
 import { jumpSearchFromHero } from './guia.js';
 import { addPlaceToMyDay } from './mi-dia.js';
+import { abrirReserva } from './pedidos.js';
 
 export let homeMap = null;
 export let mainMap = null;
@@ -48,7 +49,7 @@ function buildPopupHtml(item) {
     '<strong>' + esc(item.name) + '</strong>' +
     '<span class="addr">' + esc(item.addr) + (item.approx ? ' · aprox.' : '') + '</span>' +
     (item.info ? '<p>' + esc(item.info) + '</p>' : '') +
-    '<div class="pop__btns">' + contactosHtml(item, 'pop__ct') +
+    '<div class="pop__btns">' + (item.reservas ? '<button class="go" onclick="popupAct(1, ' + idx + ')">Reservar</button>' : '') + contactosHtml(item, 'pop__ct') +
       (cta ? '<button class="go" onclick="popupAct(' + cta.k + ', ' + idx + ')">' + cta.t + '</button>' : '') +
       '<button onclick="popupAct(2, ' + idx + ')">+ Mi día</button>' +
     '</div></div>';
@@ -57,7 +58,8 @@ function buildPopupHtml(item) {
 export function popupAct(kind, idx) {
   const item = FULL_GUIA_DATA[idx];
   if (!item) return;
-  if (kind === 2) addPlaceToMyDay(item.name, item.addr, item.id);
+  if (kind === 1) abrirReserva(item.id);
+  else if (kind === 2) addPlaceToMyDay(item.name, item.addr, item.id);
   else if (kind === 3) openModal('utv-modal');
 }
 
@@ -115,6 +117,8 @@ function addAll(layer, markers) {
   else markers.forEach(function (m) { layer.addLayer(m); });
 }
 
+export function refrescarMapa(cat) { populateMapMarkers(cat); }
+
 function populateMapMarkers(catFilter) {
   currentMapCat = catFilter || 'ALL';
   renderMapSideList();
@@ -165,8 +169,8 @@ export function updateSelectedMapCard(item) {
   const ct = document.getElementById('map-selected-contacto');
   if (ct) {
     const cta = popupCta(item), cs = contactosDe(item);
-    ct.innerHTML = (cta ? '<button class="btn" data-act="place-cta" data-id="' + item.id + '">' + cta.t.toLowerCase() + '</button>' : '') +
-      cs.map(function (c, i) { return contactoLink(c, i || cta ? 'pill' : 'btn'); }).join('') +
+    ct.innerHTML = (item.reservas ? '<button class="btn" data-act="reservar" data-id="' + esc(item.id) + '">reservar</button>' : '') + (cta ? '<button class="btn" data-act="place-cta" data-id="' + item.id + '">' + cta.t.toLowerCase() + '</button>' : '') +
+      cs.map(function (c, i) { return contactoLink(c, i || cta || item.reservas ? 'pill' : 'btn'); }).join('') +
       '<button class="pill" data-act="place-day" data-id="' + item.id + '">+ mi día</button>';
   }
   [[markerByIdMain, prev, false], [markerByIdHome, prev, false], [markerByIdMain, item, true], [markerByIdHome, item, true]].forEach(function (x) {
