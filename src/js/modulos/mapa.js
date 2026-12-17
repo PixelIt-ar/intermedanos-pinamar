@@ -2,14 +2,14 @@
 // Nada saca al usuario hacia Google Maps: todo pasa por focusPinInsideOurWeb.
 // L (Leaflet y markercluster) llega como global desde los <script> del <head>.
 
-import { CORREDOR_SEGURO_COORDS, FULL_GUIA_DATA } from '../datos/lugares.js';
+import { CORREDOR_HABILITADO, CORREDOR_SEGURO_COORDS, FULL_GUIA_DATA } from '../datos/lugares.js';
 import { CATS } from '../datos/rubros.js';
 import { closeModal, openModal, quickAction, switchTab } from '../base/ui.js';
-import { catOf, esc, findPlace } from '../base/utils.js';
+import { catOf, coincide, esc, findPlace } from '../base/utils.js';
+import { contactoLink, contactosDe, contactosHtml } from './contacto.js';
 import { renderCategoryChips } from './filtros.js';
 import { jumpSearchFromHero } from './guia.js';
 import { addPlaceToMyDay } from './mi-dia.js';
-import { openBeraBooking } from './reservas.js';
 
 export let homeMap = null;
 export let mainMap = null;
@@ -35,10 +35,9 @@ function createPinIcon(item, selected) {
 
 const POPUP_OPTS = { maxWidth: 260, autoPanPadding: [18, 18] };
 
+// Acción propia de la app: solo las dos sedes de la guardería tienen una
 export function popupCta(item) {
-  if (item.cat === 'guarderia') return { k: 3, t: 'Programar salida' };
-  if (item.cat === 'parador' || item.cat === 'restaurante') return { k: 1, t: 'Reservar' };
-  return null;
+  return item.id === 'g1' || item.id === 'g2' ? { k: 3, t: 'Programar salida' } : null;
 }
 
 // Los popups de Leaflet frenan la propagación del clic: por eso llaman a popupAct con números
@@ -48,8 +47,8 @@ function buildPopupHtml(item) {
   return '<div class="pop"><span class="eyebrow">' + esc(item.badge) + '</span>' +
     '<strong>' + esc(item.name) + '</strong>' +
     '<span class="addr">' + esc(item.addr) + (item.approx ? ' · aprox.' : '') + '</span>' +
-    '<p>' + esc(item.info) + '</p>' +
-    '<div class="pop__btns">' +
+    (item.info ? '<p>' + esc(item.info) + '</p>' : '') +
+    '<div class="pop__btns">' + contactosHtml(item, 'pop__ct') +
       (cta ? '<button class="go" onclick="popupAct(' + cta.k + ', ' + idx + ')">' + cta.t + '</button>' : '') +
       '<button onclick="popupAct(2, ' + idx + ')">+ Mi día</button>' +
     '</div></div>';
@@ -58,8 +57,7 @@ function buildPopupHtml(item) {
 export function popupAct(kind, idx) {
   const item = FULL_GUIA_DATA[idx];
   if (!item) return;
-  if (kind === 1) openBeraBooking(item.name, 'Reservar con Bera', item.id);
-  else if (kind === 2) addPlaceToMyDay(item.name, item.addr, item.id);
+  if (kind === 2) addPlaceToMyDay(item.name, item.addr, item.id);
   else if (kind === 3) openModal('utv-modal');
 }
 
@@ -79,7 +77,13 @@ function darkStreetTiles() {
   return L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, className: 'tiles-dark' });
 }
 
+// Carteles del corredor: el markup los trae ocultos (data-corredor)
+export function renderCorredor() {
+  document.querySelectorAll('[data-corredor]').forEach(function (el) { el.classList.toggle('hidden-el', !CORREDOR_HABILITADO); });
+}
+
 function drawCorridor(map) {
+  if (!CORREDOR_HABILITADO) return;
   L.polyline(CORREDOR_SEGURO_COORDS, { color: '#7BC48A', weight: 11, opacity: 0.18 }).addTo(map);
   L.polyline(CORREDOR_SEGURO_COORDS, { color: '#7BC48A', weight: 3.5, opacity: 1, className: 'corridor-glow' })
     .bindPopup('<div class="pop"><span class="eyebrow">Habilitado</span><strong>Corredor Seguro</strong><p>De la guardería a La Frontera Norte.</p></div>')
@@ -106,6 +110,11 @@ export function initInAppMaps() {
   populateMapMarkers(currentMapCat);
 }
 
+function addAll(layer, markers) {
+  if (layer.addLayers) layer.addLayers(markers);
+  else markers.forEach(function (m) { layer.addLayer(m); });
+}
+
 function populateMapMarkers(catFilter) {
   currentMapCat = catFilter || 'ALL';
   renderMapSideList();
@@ -113,27 +122,29 @@ function populateMapMarkers(catFilter) {
   mainMarkersLayer.clearLayers();
   homeMarkersLayer.clearLayers();
   const sel = window.__selectedMapPin;
-  FULL_GUIA_DATA.filter(function (item) { return currentMapCat === 'ALL' || item.cat === currentMapCat; }).forEach(function (item) {
+  const enMain = [], enHome = []; // juntos: con cientos de pines, agregarlos de a uno es lento
+  FULL_GUIA_DATA.filter(function (item) { return item.lat && (currentMapCat === 'ALL' || item.cat === currentMapCat); }).forEach(function (item) {
     const m1 = L.marker([item.lat, item.lng], { icon: createPinIcon(item, sel === item) }).bindPopup(buildPopupHtml(item), POPUP_OPTS);
     m1.on('click', function () { updateSelectedMapCard(item); });
-    mainMarkersLayer.addLayer(m1);
+    enMain.push(m1);
     markerByIdMain[item.id] = m1;
     const m2 = L.marker([item.lat, item.lng], { icon: createPinIcon(item, sel === item) }).bindPopup(buildPopupHtml(item), POPUP_OPTS);
     m2.on('click', function () { updateSelectedMapCard(item); });
-    homeMarkersLayer.addLayer(m2);
+    enHome.push(m2);
     markerByIdHome[item.id] = m2;
   });
+  addAll(mainMarkersLayer, enMain);
+  addAll(homeMarkersLayer, enHome);
 }
 
 export function renderMapSideList() {
   const box = document.getElementById('map-side-list');
   if (!box) return;
-  const q = ((document.getElementById('map-search-input') || {}).value || '').toLowerCase().trim();
+  const q = (document.getElementById('map-search-input') || {}).value || '';
   const sel = window.__selectedMapPin;
   const list = FULL_GUIA_DATA.filter(function (item) {
     const okCat = currentMapCat === 'ALL' || item.cat === currentMapCat;
-    const okQ = !q || item.name.toLowerCase().indexOf(q) > -1 || item.addr.toLowerCase().indexOf(q) > -1;
-    return okCat && okQ;
+    return item.lat && okCat && coincide(item, q.trim());
   });
   box.innerHTML = list.map(function (item) {
     return '<button class="map-li' + (sel === item ? ' is-sel' : '') + '" data-act="pin-soft" data-id="' + item.id + '">' +
@@ -151,8 +162,13 @@ export function updateSelectedMapCard(item) {
   set('map-selected-title', item.name);
   set('map-selected-addr', item.addr + (item.approx ? ' · ubicación aproximada' : ''));
   set('map-selected-sub', item.info);
-  const cta = popupCta(item);
-  set('map-selected-cta', cta ? cta.t.toLowerCase() : 'ver en la guía');
+  const ct = document.getElementById('map-selected-contacto');
+  if (ct) {
+    const cta = popupCta(item), cs = contactosDe(item);
+    ct.innerHTML = (cta ? '<button class="btn" data-act="place-cta" data-id="' + item.id + '">' + cta.t.toLowerCase() + '</button>' : '') +
+      cs.map(function (c, i) { return contactoLink(c, i || cta ? 'pill' : 'btn'); }).join('') +
+      '<button class="pill" data-act="place-day" data-id="' + item.id + '">+ mi día</button>';
+  }
   [[markerByIdMain, prev, false], [markerByIdHome, prev, false], [markerByIdMain, item, true], [markerByIdHome, item, true]].forEach(function (x) {
     const p = x[1];
     if (p && x[0][p.id] && (x[2] || p !== item)) x[0][p.id].setIcon(createPinIcon(p, x[2]));
@@ -160,25 +176,21 @@ export function updateSelectedMapCard(item) {
   renderMapSideList();
 }
 
-export function actOnSelectedPin() {
-  const p = window.__selectedMapPin || FULL_GUIA_DATA[0];
-  const cta = popupCta(p);
-  if (!cta) { jumpSearchFromHero(p.name); return; }
-  popupAct(cta.k, FULL_GUIA_DATA.indexOf(p));
-}
-
 function isMapVisible(map) { return !!(map && map.getContainer().offsetParent); }
 
 function flyAndOpen(map, marker, item) {
   if (!isMapVisible(map)) return;
   map.invalidateSize();
-  map.flyTo([item.lat, item.lng], 16, { duration: 0.7 });
-  if (marker) setTimeout(function () { marker.openPopup(); }, 850);
+  // El globo se abre al llegar: antes el pin puede estar adentro de un grupo, sin dibujar
+  if (marker) map.once('moveend', function () { setTimeout(function () { if (window.__selectedMapPin === item) marker.openPopup(); }, 260); });
+  map.flyTo([item.lat, item.lng], 17, { duration: 0.7 });
 }
 
 // ENFOCA CUALQUIER PUNTO DENTRO DE NUESTRO PROPIO MAPA (SIN SALIR NUNCA DE LA WEB)
 export function focusPinInsideOurWeb(pinId, switchToFullMapTab) {
   const item = findPlace(pinId) || FULL_GUIA_DATA[0];
+  // Sin ubicación cargada no hay pin: se abre su ficha en la guía, con la dirección y el contacto
+  if (!item.lat) { jumpSearchFromHero(item.name); return; }
   if (currentMapCat !== 'ALL' && item.cat !== currentMapCat) setMapCat('ALL');
   updateSelectedMapCard(item);
   if (switchToFullMapTab) switchTab('mapa');
@@ -199,7 +211,7 @@ export function filterMapMarkers(cat) { setMapCat(cat); fitToCat(cat); }
 
 function fitToCat(cat) {
   if (!mainMap) return;
-  const pts = FULL_GUIA_DATA.filter(function (x) { return cat === 'ALL' || x.cat === cat; }).map(function (x) { return [x.lat, x.lng]; });
+  const pts = FULL_GUIA_DATA.filter(function (x) { return x.lat && (cat === 'ALL' || x.cat === cat); }).map(function (x) { return [x.lat, x.lng]; });
   if (pts.length) mainMap.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 15 });
 }
 
@@ -226,11 +238,6 @@ export function toggleGoogleMapTileLayer() {
     if (label) label.textContent = 'ver calles';
     quickAction('Vista satelital activada');
   }
-}
-
-export function addSelectedPinToMyDay() {
-  const p = window.__selectedMapPin || FULL_GUIA_DATA[0];
-  addPlaceToMyDay(p.name, p.addr, p.id);
 }
 
 export function triggerInAppSOSBeacon() {

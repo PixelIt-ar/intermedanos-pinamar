@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es esto
 
-La súper-app "Intermédanos × Pinamar" (guardería de cuatris y UTV, travesías, agenda, mapa propio de Pinamar, Ostende, Valeria y Cariló, feed de paradores y platos, itinerario "Mi día", avisos de sponsors) publicada como Cloudflare Worker con Static Assets. Es una demo de front-end navegable: no hay backend real ni bindings de datos (KV/D1/R2); todo lo transaccional está simulado en el cliente.
+La súper-app "Intermédanos × Pinamar" (guardería de cuatris y UTV, travesías, agenda, mapa propio de Pinamar, Ostende, Valeria y Cariló, feed de paradores y platos, itinerario "Mi día", avisos de sponsors) publicada como Cloudflare Worker con Static Assets. Es un front-end informativo, sin backend ni bindings de datos (KV/D1/R2): **la app no toma reservas**. Muestra qué hay y deriva al WhatsApp, la web, el Instagram o el teléfono propio de cada lugar, y a la ficha oficial de cada evento. No usar Bera ni inventar confirmaciones ("reserva confirmada").
 
 URL en vivo: https://intermedanospinamar.com. También responden https://intermedanos.com, los dos con `www` y la URL del Worker (https://intermedanos-pinamar.pixelautomationar.workers.dev). Los dominios son custom domains del Worker (`routes` en `wrangler.jsonc`, zonas en la misma cuenta de Cloudflare): wrangler crea sus registros DNS al publicar.
 
@@ -13,6 +13,7 @@ URL en vivo: https://intermedanospinamar.com. También responden https://interme
 ```bash
 npm install        # wrangler y esbuild
 npm run build      # arma dist/ y corre los chequeos (wrangler lo hace solo antes de dev y deploy)
+npm run agenda     # trae los eventos por venir de la agenda municipal a datos/agenda.js (correrlo seguido y publicar)
 npm run dev        # wrangler dev — servidor local; vuelve a armar dist/ cuando cambia src/ o public/
 npm run deploy     # wrangler deploy — publica directo en los dominios en vivo y en workers.dev (no hay entorno de staging)
 ```
@@ -35,11 +36,12 @@ src/
     explorar/, pestanas/   misma división que pagina/
   js/                JS del cliente en módulos ES
     main.js            entrada: window, delegación de clics y primer render
-    datos/             lugares, rubros, feed, agenda, mi día, créditos de fotos
+    datos/             lugares, directorio, rubros, feed, agenda, mi día, créditos de fotos
     base/              utils (esc, icon, búsquedas, conteos) y ui (pestañas, modales, avisos, tema)
-    modulos/           mapa, filtros, guía, agenda, feed, mi día, reservas, varios
+    modulos/           mapa, filtros, guía, contacto, agenda, feed, mi día, reservas, varios
 public/img/          fotos y logo (se copian tal cual)
 scripts/build.mjs    arma dist/ y chequea
+scripts/agenda.mjs   genera src/js/datos/agenda.js (npm run agenda)
 dist/                generado (no se commitea): index.html, app.js, app.css, img/
 ```
 
@@ -61,22 +63,23 @@ dist/                generado (no se commitea): index.html, app.js, app.css, img
 
 ### Modelo de datos del cliente (`src/js/datos/`)
 
-Todo el estado es JS en memoria y se pierde al recargar. Lo transaccional (login, reserva Bera, turnos y salidas de UTV, SOS, alertas, publicidad, suscripción por WhatsApp) está simulado: muta un array o el DOM y muestra un aviso con `quickAction(msg)`. Un poco de estado compartido vive en `window.__*` (pin elegido, reserva en curso), inicializado en `main.js`.
+Todo el estado es JS en memoria y se pierde al recargar. Login, SOS, alertas, publicidad y suscripción por WhatsApp están simulados: mutan un array o el DOM y muestran un aviso con `quickAction(msg)`. Los turnos de travesías y "Programar salida" abren el WhatsApp de la guardería con el pedido escrito (`escribirALaGuarderia()` en `modulos/contacto.js`). Un poco de estado compartido vive en `window.__*` (pin elegido, filtros del feed), inicializado en `main.js`.
 
-- `FULL_GUIA_DATA` (`lugares.js`) — todos los lugares (hoy 59). Única fuente de verdad para los dos mapas, la lista del mapa, la leyenda y la Guía. El `id` es una letra de rubro más un número (`g` guardería, `p` parador, `r` restaurante, `m` gomería, `s` súper, `e` estación, `a` alojamiento, `x` actividad, `c` cultura, `i` servicios e info útil). `cat` es la clave de rubro de `CATS` (`rubros.js`: nombre, ícono y colores). `localidad` se deduce de `addr` con `inferLocalidad()`. `approx: true` marca lugares ubicados solo por la calle: la Guía y el mapa lo avisan.
+- `FULL_GUIA_DATA` (`lugares.js` + `directorio.js`) — todos los lugares (hoy 488). Única fuente de verdad para los dos mapas, la lista del mapa, la leyenda y la Guía. El `id` es una letra de rubro más un número (`g` guardería, `p` parador, `r` restaurante, `k` café o heladería, `b` bar, `m` gomería, `s` súper, `e` estación, `a` alojamiento, `x` actividad, `c` cultura, `i` servicios e info útil). `cat` es la clave de rubro de `CATS` (`rubros.js`: nombre, ícono y colores). `localidad` se deduce de `addr` con `inferLocalidad()`. `approx: true` marca lugares ubicados solo por la calle: la Guía y el mapa lo avisan. Sin `lat`/`lng` el lugar no tiene pin: sale solo en la Guía y `focusPinInsideOurWeb` abre su ficha.
+- `directorio.js` — paradores, gastronomía y alojamiento, de las listas de Turismo de Pinamar (pinamar.tur.ar, noviembre de 2026). Contacto en `wa` y `tel` (10 dígitos, sin 0 ni 15), `ig` (usuario) y `web`; `contactosDe(item)` (`modulos/contacto.js`) los ordena y arma los links. Solo datos publicados por el lugar o por Turismo: no inventar teléfonos ni descripciones. Ojo con Georef para ubicar alturas en Pinamar: numera mal muchas calles (las esquinas sí sirven); contrastar con OpenStreetMap.
 - **Los conteos se calculan desde los datos.** Los elementos con `data-count="ALL"` o `data-count="<cat>"` los llena `renderCounts()`; los chips del mapa y de la Guía y la leyenda los arman `renderCategoryChips()` y `renderLegend()`. Agregar un lugar no obliga a tocar textos.
-- `MY_TRIP_ITEMS` (Mi día), `SOCIAL_GASTRO_FEED` (feed) y `AGENDA_EVENTS` (agenda) apuntan a los lugares con `pinId`; en la agenda, sin `pinId` = ubicación a confirmar. El markup también tiene ids fijos (p. ej. `focusPinInsideOurWeb('g1', true)`), así que renombrar o quitar un id requiere buscar en `src/pagina/` y `src/js/`.
-- El feed usa otras categorías, en mayúsculas (`PARADOR` / `GASTRO` / `OFFROAD`, más el filtro `SAVED`), sin relación con `cat`. Cada tarjeta tiene `action` (`bera`, `trav`, `pin` o `padok`) para su botón; las `padok` llevan `padokRuta` en vez de `pinId` y no muestran mapa ni "+ mi día".
+- `MY_TRIP_ITEMS` (Mi día), `SOCIAL_GASTRO_FEED` (feed) y `AGENDA_EVENTS` (agenda) apuntan a los lugares con `pinId`; en la agenda, sin `pinId` = el lugar no está en nuestro mapa. El markup también tiene ids fijos (p. ej. `focusPinInsideOurWeb('g1', true)`), así que renombrar o quitar un id requiere buscar en `src/pagina/` y `src/js/`.
+- El feed usa otras categorías, en mayúsculas (`PARADOR` / `GASTRO` / `OFFROAD`, más el filtro `SAVED`), sin relación con `cat`. Cada tarjeta tiene `action` (`contacto`, `trav`, `pin` o `padok`) para su botón; las `padok` llevan `padokRuta` en vez de `pinId` y no muestran mapa ni "+ mi día". No inventar "me gusta", comentarios ni reseñas: son locales reales.
 - `padok.js` tiene los datos de Padok MX que se muestran acá (Enduro del Verano 2027 con su cuenta regresiva, podio 2026), copiados a mano del repo de Padok (`src/data/fixtures.ts`), porque sus `/datos/*.json` hoy responden 403. Si cambian allá, actualizarlos acá.
-- `AGENDA_EVENTS` son los eventos que publicó la agenda municipal para el 19–22 de noviembre de 2026 más las salidas propias (`own: true`). Los días se filtran por las claves de `AGENDA_DAYS`.
+- `AGENDA_EVENTS` (`agenda.js`) es un archivo generado por `npm run agenda`: parte de la agenda municipal (sitemap y datos schema.org/Event de cada ficha) y le suma TuEntrada, Venti y Eventbrite, cruzando por fecha, lugar y título para no duplicar. Si una fuente falla conserva lo anterior. `.github/workflows/agenda.yml` lo corre todos los días, commitea si hubo cambios y publica (necesita el secreto `CLOUDFLARE_API_TOKEN` en GitHub). Passline y Plateanet bloquean a los programas: no intentar saltearlo. No editar el archivo a mano. `date` es `aaaa-mm-dd` y la página muestra solo de hoy en adelante; `url` es la ficha del evento; `tickets` y `seller`, dónde se compra.
 - `PHOTO_CREDITS` lista autor y licencia de las fotos de referencia (Wikimedia Commons); se muestran en el modal "créditos de fotos" del pie. Si se cambia una foto, actualizar su crédito.
 - Después de mutar datos hay que llamar al render correspondiente: `renderTimelines()`, `rerenderFeeds()`, `renderFullGuia()`, `renderAgenda()`, `populateMapMarkers(cat)`, `renderCounts()`.
 
 ### Mapas (`src/js/modulos/mapa.js`)
 
-Dos instancias de Leaflet comparten los datos: `homeMap` (banda del mapa en Explorar) y `mainMap` (pestaña Mapa), con los marcadores en `markerByIdHome` / `markerByIdMain`, agrupados con Leaflet.markercluster (se separan a partir del zoom 16). Los tiles son de Google sin API key: `lyrs=m` con la clase `tiles-dark` (filtro CSS que lo vuelve oscuro) y `lyrs=y` satélite como alternativa. `CORREDOR_SEGURO_COORDS` es la línea verde del Corredor Seguro.
+Dos instancias de Leaflet comparten los datos: `homeMap` (banda del mapa en Explorar) y `mainMap` (pestaña Mapa), con los marcadores en `markerByIdHome` / `markerByIdMain`, agrupados con Leaflet.markercluster (se separan a partir del zoom 16). Los tiles son de Google sin API key: `lyrs=m` con la clase `tiles-dark` (filtro CSS que lo vuelve oscuro) y `lyrs=y` satélite como alternativa. `CORREDOR_SEGURO_COORDS` es la línea verde del Corredor Seguro, hoy apagada con `CORREDOR_HABILITADO` (`lugares.js`) hasta confirmar la medida judicial sobre La Frontera: no volver a decir "corredor habilitado" sin eso.
 
-- La regla central del producto es que **nada saca al usuario hacia Google Maps** (las únicas salidas son los links a Padok MX, los sponsors y las redes y firma del pie, siempre en otra pestaña): toda acción de "ver en el mapa" llama a `focusPinInsideOurWeb(pinId, switchToFullMapTab)`, que marca el pin elegido (terracota), vuela hasta él en el mapa visible y abre su ficha.
+- La regla central del producto es que **nada saca al usuario hacia Google Maps** (las salidas son el contacto propio de cada lugar, las fichas de la agenda municipal, Padok MX, los sponsors y el pie, siempre en otra pestaña; nunca un link de Google Maps): toda acción de "ver en el mapa" llama a `focusPinInsideOurWeb(pinId, switchToFullMapTab)`, que marca el pin elegido (terracota), vuela hasta él en el mapa visible y abre su ficha.
 - Los mapas están en pestañas que arrancan ocultas, así que Leaflet necesita `invalidateSize()` cuando la pestaña se hace visible; `switchTab` y los helpers lo hacen dentro de un `setTimeout` corto.
 
 ### Pestañas, modales y temas
@@ -84,7 +87,7 @@ Dos instancias de Leaflet comparten los datos: `homeMap` (banda del mapa en Expl
 - Las pestañas son `<section id="tab-<nombre>">` que `switchTab(nombre)` (`base/ui.js`) muestra u oculta con `.hidden-el`; la lista está fija en esa función (`discover`, `agenda`, `gastro`, `mapa`, `midia`, `padok`, `guia`). Una pestaña nueva necesita: su parcial en `src/pagina/pestanas/` incluido desde `index.html`, su CSS en `src/estilos/pestanas/` importado en `index.css`, una entrada en la lista de `switchTab`, un botón en `barra.html` (`data-tab`) y una entrada en `modales/menu.html`.
 - El dock del celular (debajo de 1024 px) expone Inicio, Agenda, Mapa y Mi día; el resto está en el menú (ícono ☰ de la barra).
 - La barra es fija y transparente sobre la portada (`body.at-hero`, lo maneja `updateTopState()` con el scroll).
-- Los modales son `<div id="<nombre>-modal" class="modal hidden-el">` con un `.sheet` adentro (hoja inferior en el celular, panel centrado en escritorio), uno por archivo en `src/pagina/modales/`; se abren y cierran con `openModal(id)` / `closeModal(id)`. Cerrar `utv-modal` lo devuelve a "Preparar vehículo".
+- Los modales son `<div id="<nombre>-modal" class="modal hidden-el">` con un `.sheet` adentro (hoja inferior en el celular, panel centrado en escritorio), uno por archivo en `src/pagina/modales/`; se abren y cierran con `openModal(id)` / `closeModal(id)`. 
 - CSS: el orden de los `@import` de `src/estilos/index.css` es el orden de la cascada; una sección nueva va en su lugar, no al final.
 - El contenido va en `.wrap` (1280 px centrados). Lo que va de lado a lado (franja de Padok, billboard) queda fuera del `.wrap` y alinea su texto con un `.wrap` interno; la fila de imperdibles no usa `.wrap` y replica su margen izquierdo con padding, para llegar al borde derecho de la pantalla.
 - Colores: custom properties `--solis-*` en `tokens.css`. `html[data-theme="social-dark"]` (modo noche, `toggleSolisTheme()`) y la clase `.franja-goma` (mapa, garage, hojas oscuras) los cambian al goma oscuro; `.franja-salvia` es el verde de la banda del mapa y el pie. Usar siempre las variables para que la UI funcione en los dos modos. `--solis-ladrillo` (#E66115) es el naranja de marca para rótulos y links. Los `--padok-*` (bengala #FF4F1A) y `--font-padok` (Chakra Petch) son la marca invitada: solo en lo que lleva a Padok MX.
@@ -97,5 +100,5 @@ Se cargan desde CDNs: Leaflet 1.9.4 y Leaflet.markercluster 1.5.3 (unpkg), Googl
 
 ## Convenciones
 
-- Todo el texto visible está en español rioplatense con voseo ("Descubrí", "Reservá", "Tocá"), con nombres de marcas socias del ecosistema PIXEL.IT (Bera, Pixel Wallet, Sauch, Padok MX, Hark, iSell). Títulos en Jost fina y mayúsculas; datos (horarios, presión, precios) en JetBrains Mono.
+- Todo el texto visible está en español rioplatense con voseo ("Descubrí", "Reservá", "Tocá"), con nombres de marcas socias del ecosistema PIXEL.IT (Pixel Wallet, Sauch, Padok MX, Hark, iSell). Títulos en Jost fina y mayúsculas; datos (horarios, presión, precios) en JetBrains Mono.
 - Datos reales de la guardería (de su Instagram): guardería, alquileres, lavados, service, traslados y ventas; lunes a lunes de 9:30 a 20:30; Corvina 2047; tel. 2254 513221; WhatsApp 11 3849-9989. No volver a prometer "24/7".

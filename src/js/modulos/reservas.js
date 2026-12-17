@@ -1,35 +1,12 @@
-// Reservas Bera, travesías, salidas en UTV y suscripción por WhatsApp (simuladas).
+// Turnos de travesías, salidas y aviso por WhatsApp. Nada se reserva acá: los pedidos a la guardería
+// abren su WhatsApp con el mensaje escrito.
 
-import { closeModal, openModal, quickAction } from '../base/ui.js';
-import { addPlaceToMyDay } from './mi-dia.js';
-
-export function openBeraBooking(place, priceLabel, pinId) {
-  window.__beraCurrentPlace = place;
-  window.__beraCurrentPinId = pinId || 'p1';
-  document.getElementById('bera-modal-place').textContent = place;
-  openModal('bera-modal');
-}
-
-export function confirmBeraReservation() {
-  const time = document.getElementById('bera-time-select').value;
-  const guests = document.getElementById('bera-guests-select').value;
-  const sector = document.getElementById('bera-sector-select').value;
-  closeModal('bera-modal');
-  addPlaceToMyDay('Reserva Bera: ' + window.__beraCurrentPlace, guests + ' · ' + sector + ' · confirmado con Pixel Wallet', window.__beraCurrentPinId, time.split('·')[0].trim());
-  quickAction('Reserva confirmada en ' + window.__beraCurrentPlace + ' (' + guests + ') y sumada a Mi día');
-}
+import { closeModal, quickAction } from '../base/ui.js';
+import { escribirALaGuarderia } from './contacto.js';
 
 export function bookTravesia(name) {
-  window.__utvContext = name;
-  document.getElementById('utv-modal-eyebrow').textContent = 'Turno · ' + name;
-  document.getElementById('utv-modal-title').textContent = 'Reservar turno';
-  openModal('utv-modal');
-}
-
-export function resetUtvModal() {
-  window.__utvContext = '';
-  document.getElementById('utv-modal-eyebrow').textContent = 'Guardería Intermédanos · Corvina 2047';
-  document.getElementById('utv-modal-title').textContent = 'Preparar vehículo';
+  escribirALaGuarderia('Hola! Quiero consultar por: ' + name + '. ¿Qué días y horarios tienen?');
+  quickAction('Abrimos el WhatsApp de la guardería');
 }
 
 export function pickSeg(groupId, btn, inputId, value) {
@@ -38,17 +15,12 @@ export function pickSeg(groupId, btn, inputId, value) {
 }
 
 export function confirmUTVOrder() {
-  const unit = document.getElementById('utv-unit-select').value;
-  const hour = document.getElementById('utv-hour-select').value;
-  const psi = document.getElementById('utv-psi-select').value;
-  const ctx = window.__utvContext;
+  const val = function (id) { return document.getElementById(id).value; };
+  const dia = val('utv-day-input'); // aaaa-mm-dd o vacío
+  const cuando = dia ? ' el ' + dia.split('-').reverse().slice(0, 2).join('/') : '';
   closeModal('utv-modal');
-  if (ctx) {
-    addPlaceToMyDay(ctx, 'Turno pedido a la guardería · ' + unit, 'g1', hour.indexOf(':') > -1 ? hour : '15:00 hs');
-    quickAction('Turno pedido: ' + ctx + ' · ' + hour);
-  } else {
-    quickAction('La guardería prepara ' + unit + ' para las ' + hour + ' (' + psi + ')');
-  }
+  escribirALaGuarderia('Hola! Quiero programar una salida' + cuando + ', ' + val('utv-hour-select') + '. Vehículo: ' + val('utv-unit-select') + '. Presión: ' + val('utv-psi-select') + '.');
+  quickAction('Abrimos el WhatsApp de la guardería con tu pedido');
 }
 
 export function subscribeWhatsapp() {

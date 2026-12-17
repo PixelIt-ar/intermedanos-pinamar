@@ -1,0 +1,43 @@
+# Actualiza la agenda de eventos todos los días y publica si hubo cambios.
+# Necesita el secreto CLOUDFLARE_API_TOKEN (Settings > Secrets and variables > Actions).
+# También se puede correr a mano desde la pestaña Actions ("Run workflow").
+name: Agenda
+on:
+  schedule:
+    - cron: '17 9 * * *' # 6:17 de Argentina
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: agenda
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Traer los eventos
+        run: npm run agenda
+      - name: ¿Hubo cambios?
+        id: cambios
+        run: git diff --quiet src/js/datos/agenda.js && echo "hay=no" >> "$GITHUB_OUTPUT" || echo "hay=si" >> "$GITHUB_OUTPUT"
+      - name: Chequear que la página arma bien
+        if: steps.cambios.outputs.hay == 'si'
+        run: npm run build
+      - name: Guardar en main
+        if: steps.cambios.outputs.hay == 'si'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: actualizar la agenda de eventos" src/js/datos/agenda.js
+          git push
+      - name: Publicar
+        if: steps.cambios.outputs.hay == 'si'
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 7961f5f6d887c20750c0ebb6fc8162af

@@ -14,13 +14,13 @@
 .also__h b { font: 400 15px var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; }
 .src { font: 500 10px var(--font-mono); letter-spacing: 0.12em; color: var(--solis-muted); text-transform: uppercase; }
 .evr { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
-@media (min-width: 768px) { .evr { grid-template-columns: 72px minmax(0, 1fr) auto auto auto; } }
+@media (min-width: 768px) { .evr { grid-template-columns: 72px minmax(0, 1fr) auto auto; } }
 .evr time { font: 700 12.5px var(--font-mono); color: var(--solis-ladrillo); }
 .evr b { display: block; font-size: 14.5px; font-weight: 700; }
 .evr .l { display: block; font-size: 12.5px; color: var(--solis-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .evr .l i { font-style: normal; font: 500 10.5px var(--font-mono); letter-spacing: 0.1em; color: var(--solis-ladrillo); margin-right: 8px; text-transform: uppercase; }
 .evr .acts { display: flex; gap: 8px; align-items: center; grid-column: 2 / -1; }
-@media (min-width: 768px) { .evr .acts { display: contents; } }
+@media (min-width: 768px) { .evr .acts { grid-column: 4; justify-content: flex-end; min-width: 262px; } }
 .evr .pill { font-size: 12.5px; padding: 7px 12px; }
-.evr .nopin { opacity: 0.4; border-style: dashed; cursor: help; }
-.evr.own { background: linear-gradient(90deg, rgba(224, 122, 95, 0.12), rgba(224, 122, 95, 0) 60%); }
+.evr a.pill { display: inline-flex; align-items: center; gap: 6px; }
+.evr a.ev-buy { background: var(--solis-terracotta); border-color: transparent; color: var(--solis-action-ink); font-weight: 700; }

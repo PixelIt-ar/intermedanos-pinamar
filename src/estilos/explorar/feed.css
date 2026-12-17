@@ -18,6 +18,7 @@
 .fd__row button, .fd__row a { font: 500 10.5px var(--font-mono); letter-spacing: 0.08em; color: var(--solis-ladrillo); background: none; border: 0; padding: 0; white-space: nowrap; text-transform: uppercase; }
 /* Novedades de Padok MX: el link va a padok.pixelit.ar */
 .fd__row a { display: inline-flex; align-items: center; gap: 4px; color: var(--padok-ink); text-decoration: none; }
+.fd__row a.fd__ct { color: var(--solis-ladrillo); }
 .fd__src { margin-left: auto; font: 500 10.5px var(--font-mono); color: var(--solis-subtle); }
 .fd__sub { padding: 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--solis-muted); }
 .fd__meta { display: flex; align-items: center; gap: 14px; padding: 8px 6px 0; margin-top: 4px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--solis-muted); }

@@ -33,4 +33,4 @@
 .credits li { padding: 9px 0; border-bottom: 1px solid var(--border); }
 .credits b { display: block; }
 .credits a { color: var(--solis-ladrillo); }
-.comment { padding: 10px 12px; border-radius: 10px; background: var(--solis-ivory); border: 1px solid var(--border); font-size: 13.5px; }
+.franja-goma input[type="date"], html[data-theme="social-dark"] input[type="date"] { color-scheme: dark; }

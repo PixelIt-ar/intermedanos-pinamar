@@ -1,21 +1,24 @@
 // Feed de paradores, platos y experiencias (en Explorar y en la pestaña Gastro).
 
 import { SOCIAL_GASTRO_FEED } from '../datos/feed.js';
-import { closeModal, openModal, quickAction } from '../base/ui.js';
-import { esc, findFeed, icon, setSegActive } from '../base/utils.js';
+import { closeModal, quickAction } from '../base/ui.js';
+import { esc, findFeed, findPlace, icon, setSegActive } from '../base/utils.js';
+import { contactoLink, contactosDe } from './contacto.js';
 import { focusPinInsideOurWeb } from './mapa.js';
 import { padokUrl } from './padok.js';
-import { bookTravesia, openBeraBooking } from './reservas.js';
+import { bookTravesia } from './reservas.js';
 
 function feedCard(item) {
   // Las novedades de Padok llevan a padok.pixelit.ar en otra pestaña y no tienen pin ni "+ mi día"
   const padok = item.action === 'padok';
-  const cta = padok
+  // 'contacto' lleva al WhatsApp, la web, el Instagram o el teléfono del lugar, lo que tenga
+  const c = item.action === 'contacto' ? contactosDe(findPlace(item.pinId))[0] : null;
+  const cta = c ? contactoLink(c, 'fd__ct') : item.action === 'contacto' ? '' : padok
     ? '<a href="' + esc(padokUrl(item.padokRuta)) + '" target="_blank" rel="noopener">' + esc(item.cta) + icon('external') + '</a>'
     : '<button data-act="feed-book" data-id="' + item.id + '">' + esc(item.cta) + '</button>';
   const cierre = padok
     ? '<span class="fd__src">padok.pixelit.ar</span>'
-    : '<button data-act="pin" data-id="' + item.pinId + '" aria-label="Ver en el mapa">' + icon('pin') + 'mapa</button>' +
+    : (item.pinId ? '<button data-act="pin" data-id="' + item.pinId + '" aria-label="Ver en el mapa">' + icon('pin') + 'mapa</button>' : '') +
       '<button data-act="feed-day" data-id="' + item.id + '">+ mi día</button>';
   return '<article class="fd">' +
     '<div class="fd__ph"><img src="' + esc(item.photo) + '" alt="" loading="lazy" style="object-position:' + (item.pos || '50% 50%') + '">' +
@@ -24,8 +27,6 @@ function feedCard(item) {
     '<div class="fd__row"><b>' + esc(item.author) + '</b>' + cta + '</div>' +
     '<p class="fd__sub">' + esc(item.dishTitle) + '</p>' +
     '<div class="fd__meta">' +
-      '<button data-act="feed-like" data-id="' + item.id + '" aria-label="Me gusta">' + icon('heart') + item.likesCount.toLocaleString('es-AR') + '</button>' +
-      '<button data-act="feed-comments" data-id="' + item.id + '" aria-label="Comentarios">' + icon('chat') + item.commentsList.length + '</button>' +
       cierre +
     '</div></article>';
 }
@@ -47,14 +48,6 @@ export function rerenderFeeds() {
   renderSocialCardsInto('full-gastro-grid', window.__gastroFilter || 'ALL');
 }
 
-export function likeCard(id) {
-  const item = findFeed(id);
-  if (!item) return;
-  item.likesCount += 1;
-  rerenderFeeds();
-  quickAction('Te gusta ' + item.author);
-}
-
 export function toggleCardSaved(id) {
   const item = findFeed(id);
   if (!item) return;
@@ -65,41 +58,15 @@ export function toggleCardSaved(id) {
 
 export function bookFeedItem(item) {
   if (item.action === 'trav') bookTravesia(item.author);
-  else if (item.action === 'pin') focusPinInsideOurWeb(item.pinId, true);
-  else openBeraBooking(item.author, item.price, item.pinId);
-}
-
-export function openCommentsModal(id) {
-  const item = findFeed(id);
-  if (!item) return;
-  window.__activeCommentIdx = item.id;
-  document.getElementById('comments-modal-title').textContent = item.author;
-  document.getElementById('comments-list-box').innerHTML = item.commentsList.map(function (c) {
-    return '<div class="comment">' + esc(c) + '</div>';
-  }).join('');
-  openModal('comments-modal');
-}
-
-export function submitNewComment() {
-  const inp = document.getElementById('new-comment-input');
-  const val = (inp.value || '').trim();
-  if (!val) return;
-  const item = findFeed(window.__activeCommentIdx);
-  if (!item) return;
-  item.commentsList.push('@vos: ' + val);
-  inp.value = '';
-  openCommentsModal(item.id);
-  rerenderFeeds();
-  quickAction('Comentario publicado en ' + item.author);
+  else focusPinInsideOurWeb(item.pinId, true);
 }
 
 export function createNewUserGastroPost() {
-  const place = (document.getElementById('post-place-input').value || 'Luna Roja · Pinamar Norte').trim();
-  const dish = (document.getElementById('post-dish-input').value || 'Atardecer y fuegos frente al mar').trim();
+  const place = (document.getElementById('post-place-input').value || 'Pinamar').trim();
+  const dish = (document.getElementById('post-dish-input').value || 'Atardecer frente al mar').trim();
   SOCIAL_GASTRO_FEED.unshift({
-    id: Date.now(), pinId: 'p2', cat: 'PARADOR', tag: 'RECIÉN SUBIDO', author: place, photo: '/img/st-sunset2.webp', pos: '50% 55%',
-    dishTitle: dish, likesCount: 1, saved: true, price: 'Reservar con Bera', cta: 'reservar', action: 'bera',
-    commentsList: ['@comunidad_intermedanos: ¡Tremenda foto!']
+    id: Date.now(), cat: 'PARADOR', tag: 'RECIÉN SUBIDO', author: place, photo: '/img/st-sunset2.webp', pos: '50% 55%',
+    dishTitle: dish, saved: true, action: 'contacto'
   });
   document.getElementById('post-place-input').value = '';
   document.getElementById('post-dish-input').value = '';

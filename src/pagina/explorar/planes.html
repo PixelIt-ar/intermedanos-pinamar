@@ -2,10 +2,10 @@
      El billboard va de lado a lado; su texto se alinea con el resto en un .wrap -->
 <section class="sec">
   <div class="wrap">
-    <div class="sec-head"><div><h2 class="h2">Planes para hoy</h2><p class="sub">Salidas y mesas con lugar</p></div><button class="more" onclick="switchTab('agenda')">ver agenda <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+    <div class="sec-head"><div><h2 class="h2">Planes para hoy</h2><p class="sub">Ideas para armar el día</p></div><button class="more" onclick="switchTab('agenda')">ver agenda <svg class="ic"><use href="#i-arrow"/></svg></button></div>
     <div class="plans">
-      <button class="plan" onclick="addPlaceToMyDay('Travesía nocturna guiada', 'Salida 21:00 desde Corvina 2047 · cena de fuegos', 'g1')"><span class="plan__ph"><img src="/img/st-fogon-noche.webp" alt="" loading="lazy" style="object-position:60% 75%"></span><span class="plan__row"><b>Travesía nocturna guiada</b><em>$45.000</em></span><span>21:00 HS · APOYO MECÁNICO · CENA DE FUEGOS</span></button>
-      <button class="plan" onclick="openBeraBooking('Kota Beach', 'Reserva Bera', 'p1')"><span class="plan__ph"><img src="/img/st-sunset2.webp" alt="" loading="lazy"></span><span class="plan__row"><b>Sunset en Kota Beach</b><em>RESERVA BERA</em></span><span>18:30 HS · DJ SET · 15% CASHBACK PIXEL</span></button>
+      <button class="plan" onclick="bookTravesia('Travesía nocturna guiada')"><span class="plan__ph"><img src="/img/st-fogon-noche.webp" alt="" loading="lazy" style="object-position:60% 75%"></span><span class="plan__row"><b>Travesía nocturna guiada</b><em>$45.000</em></span><span>APOYO MECÁNICO · CONSULTÁ FECHAS POR WHATSAPP</span></button>
+      <button class="plan" onclick="focusPinInsideOurWeb('p1', true)"><span class="plan__ph"><img src="/img/st-sunset2.webp" alt="" loading="lazy"></span><span class="plan__row"><b>Atardecer en Kota Beach</b><em>VER LUGAR</em></span><span>PINAMAR NORTE · CLUB DE PLAYA</span></button>
       <button class="plan" onclick="switchTab('padok')"><span class="plan__ph"><img src="/img/st-motocross.webp" alt="" loading="lazy" style="object-position:62% 55%"></span><span class="plan__row"><b>Clínica de arena Padok MX</b><em>CUPO 8</em></span><span>16:30 HS · LA OLLA NORTE · FRONTERA LIVE</span></button>
     </div>
     <div class="also">

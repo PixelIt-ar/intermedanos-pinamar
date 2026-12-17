@@ -3,12 +3,17 @@
 import { FULL_GUIA_DATA } from '../datos/lugares.js';
 import { LOC_LABEL } from '../datos/rubros.js';
 import { switchTab } from '../base/ui.js';
-import { catOf, esc, icon, setSegActive } from '../base/utils.js';
+import { catOf, coincide, esc, icon, setSegActive } from '../base/utils.js';
+import { contactosHtml } from './contacto.js';
 import { renderCategoryChips } from './filtros.js';
 import { popupCta } from './mapa.js';
 
 export let currentGuiaCat = 'ALL';
 let currentGuiaLoc = 'ALL';
+const GUIA_TANDA = 60; // son casi 500 fichas: se muestran de a tandas
+let guiaVisibles = GUIA_TANDA;
+
+export function showMoreGuia() { guiaVisibles += GUIA_TANDA; renderFullGuia(true); }
 
 export function setGuiaCategory(cat) { currentGuiaCat = cat; renderCategoryChips(); renderFullGuia(); }
 export function setGuiaLoc(loc, btn) { currentGuiaLoc = loc; setSegActive(btn); renderFullGuia(); }
@@ -28,26 +33,32 @@ export function jumpSearchFromHero(val) {
   }
 }
 
-export function renderFullGuia() {
+export function renderFullGuia(sigue) {
   const box = document.getElementById('guia-directory-list');
   if (!box) return;
-  const q = ((document.getElementById('guia-search-input') || {}).value || '').toLowerCase().trim();
+  if (sigue !== true) guiaVisibles = GUIA_TANDA;
+  const q = (document.getElementById('guia-search-input') || {}).value || '';
   const list = FULL_GUIA_DATA.filter(function (item) {
     const okC = currentGuiaCat === 'ALL' || item.cat === currentGuiaCat;
     const okL = currentGuiaLoc === 'ALL' || item.localidad === currentGuiaLoc;
-    const hay = (item.name + ' ' + item.addr + ' ' + item.info + ' ' + item.badge + ' ' + catOf(item).label).toLowerCase();
-    return okC && okL && (!q || hay.indexOf(q) > -1);
+    return okC && okL && coincide(item, q.trim());
   });
-  box.innerHTML = list.map(function (item) {
+  const total = document.getElementById('guia-total');
+  if (total) total.textContent = list.length + (list.length === 1 ? ' lugar' : ' lugares');
+  const mas = document.getElementById('guia-more');
+  if (mas) mas.classList.toggle('hidden-el', list.length <= guiaVisibles);
+  box.innerHTML = list.slice(0, guiaVisibles).map(function (item) {
     const c = catOf(item);
     const cta = popupCta(item);
+    const contacto = contactosHtml(item, 'ct');
     return '<article class="place">' +
       '<div class="place__top"><span class="cat"><i style="background:' + c.color + '"></i>' + esc(item.badge) + '</span><em>' + (LOC_LABEL[item.localidad] || '') + '</em></div>' +
       '<h3 class="place__name">' + esc(item.name) + '</h3>' +
       '<p class="place__addr">' + esc(item.addr) + '</p>' +
-      '<p class="place__txt">' + esc(item.info) + '</p>' +
+      (item.info ? '<p class="place__txt">' + esc(item.info) + '</p>' : '') +
       (item.approx ? '<p class="place__approx">Ubicación aproximada</p>' : '') +
-      '<div class="place__btns"><button class="link" data-act="pin" data-id="' + item.id + '">ver en el mapa ' + icon('arrow') + '</button>' +
+      (contacto ? '<div class="cts">' + contacto + '</div>' : '') +
+      '<div class="place__btns">' + (item.lat ? '<button class="link" data-act="pin" data-id="' + item.id + '">ver en el mapa ' + icon('arrow') + '</button>' : '') +
         (cta ? '<button class="link" data-act="place-cta" data-id="' + item.id + '">' + cta.t.toLowerCase() + '</button>' : '') +
         '<button class="link" data-act="place-day" data-id="' + item.id + '">+ mi día</button></div>' +
     '</article>';

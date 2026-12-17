@@ -7,6 +7,7 @@
   "main": "src/worker.js",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "agenda": "node scripts/agenda.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },

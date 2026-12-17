@@ -1,7 +1,6 @@
 // Navegación entre pestañas, barra, tema día/noche, modales y avisos.
 
 import { homeMap, mainMap } from '../modulos/mapa.js';
-import { resetUtvModal } from '../modulos/reservas.js';
 
 export function updateTopState() {
   const disc = document.getElementById('tab-discover');
@@ -40,7 +39,6 @@ export function openModal(id) { const el = document.getElementById(id); if (el) 
 export function closeModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.add('hidden-el');
-  if (id === 'utv-modal') resetUtvModal();
 }
 
 export function quickAction(msg) {

@@ -19,7 +19,8 @@
 .pop strong { font: 400 18px/1.2 var(--font-display); letter-spacing: 0.04em; }
 .pop .addr { font: 500 11px var(--font-mono); color: #DCC9AD; }
 .pop p { font-size: 12.5px; color: rgba(242, 239, 232, 0.78); line-height: 1.45; }
-.pop__btns { display: flex; gap: 6px; margin-top: 8px; }
-.pop__btns button { padding: 8px 12px; border-radius: 999px; font: 700 12px var(--font-sans); border: 1px solid rgba(242, 239, 232, 0.4); background: transparent; color: #F2EFE8; }
+.pop__btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pop__btns button, .pop__btns a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; padding: 8px 12px; border-radius: 999px; font: 700 12px var(--font-sans); border: 1px solid rgba(242, 239, 232, 0.4); background: transparent; color: #F2EFE8 !important; }
+.pop__btns a:first-child { background: #E07A5F; color: #121411 !important; border-color: transparent; }
 .pop__btns button.go { background: #E07A5F; color: #121411; border-color: transparent; }
 .leaflet-control-zoom a { background: rgba(27, 31, 27, 0.92) !important; color: #F2EFE8 !important; border-color: rgba(220, 201, 173, 0.22) !important; }

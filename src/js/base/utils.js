@@ -2,10 +2,17 @@
 
 import { SOCIAL_GASTRO_FEED } from '../datos/feed.js';
 import { FULL_GUIA_DATA } from '../datos/lugares.js';
-import { CATS } from '../datos/rubros.js';
+import { CATS, LOC_LABEL } from '../datos/rubros.js';
 
 export function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+// Para buscar sin acentos ni mayúsculas: "pergola" encuentra "La Pérgola"
+export function normal(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+// Búsqueda de lugares: todas las palabras tienen que estar ("pizzería cariló", "hotel pet friendly")
+export function coincide(item, busqueda) {
+  const hay = normal([item.name, item.addr, item.info, item.badge, catOf(item).label, LOC_LABEL[item.localidad]].join(' '));
+  return normal(busqueda).split(/\s+/).every(function (p) { return hay.indexOf(p) > -1; });
 }
 export function catOf(item) { return CATS[item.cat] || CATS.servicio; }
 export function findPlace(id) { return FULL_GUIA_DATA.find(function (x) { return x.id === id; }); }
