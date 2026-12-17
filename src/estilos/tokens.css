@@ -9,7 +9,8 @@
   --solis-arena: #DCC9AD;
   --solis-terracotta: #E07A5F;
   --solis-terracotta-dark: #C86247;
-  --solis-ladrillo: #E66115;      /* naranja del logo: rótulos, datos y links */
+  --solis-ladrillo: #E66115;      /* naranja de marca: rótulos, datos y links */
+  --logo-acento: #C06D4B;         /* PINAMAR en el logo */
   --solis-action-ink: #121411;    /* texto sobre terracota */
   --solis-charcoal: #2C2E33;
   --solis-muted: #5F5B55;
@@ -46,6 +47,7 @@ html[data-theme="social-dark"], .franja-goma {
   --solis-muted: #A89A86;
   --solis-subtle: #8C877C;
   --solis-ladrillo: #DCC9AD;
+  --logo-acento: #EBA283;
   --solis-signal: #7BC48A;
   --padok-ink: #FF7A4D;
   --border: rgba(220, 201, 173, 0.16);

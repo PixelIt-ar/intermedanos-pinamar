@@ -4,7 +4,8 @@
 @media (min-width: 1024px) { .gb__grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 52px; align-items: center; padding: 56px 0 60px; } }
 .gb__copy { display: grid; gap: 16px; justify-items: start; }
 .gb__id { display: flex; align-items: center; gap: 16px; }
-.gb__logo { width: 84px; height: 84px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 3px #E66115, 0 10px 22px -10px rgba(44, 46, 51, 0.55); }
+.gb__id .gb__logo { flex: none; display: grid; place-items: center; margin: 0; width: 84px; height: 84px; border-radius: 50%; background: #F6F2E7; color: #1E2225; box-shadow: 0 0 0 3px #E66115, 0 10px 22px -10px rgba(44, 46, 51, 0.55); }
+.gb__logo .logo { width: 63px; height: 30px; stroke-width: 6; }
 .gb__id b { display: block; font: 500 17px var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; }
 .gb__id span { display: block; font: 500 10.5px var(--font-mono); letter-spacing: 0.12em; color: #4F4B45; margin-top: 4px; }
 .gb__svc { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }

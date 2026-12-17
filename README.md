@@ -2,7 +2,8 @@
 
 **Ecosistema PIXEL.IT** (`Pixel Pagos / Wallet` · `Bera` · `Sauch` · `Padok MX` · `iSell Apple` · `Cerebro Hark`).
 
-* **URL Live (Cloudflare Worker):** https://intermedanos-pinamar.pixelautomationar.workers.dev
+* **URL Live:** https://intermedanospinamar.com (también https://intermedanos.com y los dos con `www`)
+* **Cloudflare Worker:** https://intermedanos-pinamar.pixelautomationar.workers.dev
 
 ## Módulos
 1. **Guardería Intermédanos (Corvina 2047):** guardería, alquileres, lavados, service, traslados y ventas de cuatris y UTV (lunes a lunes, 9:30 a 20:30). Salida en la puerta con presión de arena (12/14/18 PSI), turnos para las dos travesías guiadas (Off road de 2 hs y Jornada completa) y baliza SOS en el mapa.

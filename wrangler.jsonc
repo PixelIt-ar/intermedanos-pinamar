@@ -4,6 +4,14 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-11-17",
   "workers_dev": true,
+  // Dominios propios (zonas en esta cuenta de Cloudflare). Al publicar, wrangler crea los
+  // registros DNS que apuntan a este Worker. La URL workers.dev sigue andando.
+  "routes": [
+    { "pattern": "intermedanospinamar.com", "custom_domain": true },
+    { "pattern": "www.intermedanospinamar.com", "custom_domain": true },
+    { "pattern": "intermedanos.com", "custom_domain": true },
+    { "pattern": "www.intermedanos.com", "custom_domain": true }
+  ],
   // Antes de `wrangler dev` y `wrangler deploy` se arma dist/ desde src/ y public/.
   // En dev se vuelve a armar cada vez que cambia algo en esas carpetas.
   "build": { "command": "node scripts/build.mjs", "watch_dir": ["src", "public"] },
