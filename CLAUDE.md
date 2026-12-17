@@ -76,7 +76,7 @@ Todo el estado es JS en memoria y se pierde al recargar. Lo transaccional (login
 
 Dos instancias de Leaflet comparten los datos: `homeMap` (banda del mapa en Explorar) y `mainMap` (pestaña Mapa), con los marcadores en `markerByIdHome` / `markerByIdMain`, agrupados con Leaflet.markercluster (se separan a partir del zoom 16). Los tiles son de Google sin API key: `lyrs=m` con la clase `tiles-dark` (filtro CSS que lo vuelve oscuro) y `lyrs=y` satélite como alternativa. `CORREDOR_SEGURO_COORDS` es la línea verde del Corredor Seguro.
 
-- La regla central del producto es que **nada saca al usuario hacia Google Maps** (los links a Padok MX son la única salida, y siempre en otra pestaña): toda acción de "ver en el mapa" llama a `focusPinInsideOurWeb(pinId, switchToFullMapTab)`, que marca el pin elegido (terracota), vuela hasta él en el mapa visible y abre su ficha.
+- La regla central del producto es que **nada saca al usuario hacia Google Maps** (las únicas salidas son los links a Padok MX, los sponsors y las redes y firma del pie, siempre en otra pestaña): toda acción de "ver en el mapa" llama a `focusPinInsideOurWeb(pinId, switchToFullMapTab)`, que marca el pin elegido (terracota), vuela hasta él en el mapa visible y abre su ficha.
 - Los mapas están en pestañas que arrancan ocultas, así que Leaflet necesita `invalidateSize()` cuando la pestaña se hace visible; `switchTab` y los helpers lo hacen dentro de un `setTimeout` corto.
 
 ### Pestañas, modales y temas
@@ -93,7 +93,7 @@ Dos instancias de Leaflet comparten los datos: `homeMap` (banda del mapa en Expl
 
 ### Dependencias externas en runtime
 
-Se cargan desde CDNs: Leaflet 1.9.4 y Leaflet.markercluster 1.5.3 (unpkg), Google Fonts (Jost, Manrope, JetBrains Mono, Chakra Petch) y los tiles de Google. Las fotos son locales (`public/img`): `st-*` son fotos de referencia de Wikimedia Commons hasta tener propias, `pk-*` vienen de Padok MX (también de Commons), `ig-*` son fotos del Instagram de la guardería, `logo-icono*` son los íconos de pestaña y de pantalla de inicio, `px-logo` es el logo de Pixel IT de la firma del pie (sale de `landing-pixelit/public/logo-512.png`).
+Se cargan desde CDNs: Leaflet 1.9.4 y Leaflet.markercluster 1.5.3 (unpkg), Google Fonts (Jost, Manrope, JetBrains Mono, Chakra Petch) y los tiles de Google. Las fotos son locales (`public/img`): `st-*` son fotos de referencia de Wikimedia Commons hasta tener propias, `pk-*` vienen de Padok MX (también de Commons), `ig-*` son fotos del Instagram de la guardería, `logo-icono*` son los íconos de pestaña y de pantalla de inicio, `sp-*` son los logos de los sponsors de la portada (Pixel Studio, Costa Febre App, Deuce y Tucán News, de los íconos oficiales de cada proyecto), `px-logo` es el logo de Pixel IT de la firma del pie (sale de `landing-pixelit/public/logo-512.png`).
 
 ## Convenciones
 
