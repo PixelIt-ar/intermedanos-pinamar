@@ -3,6 +3,7 @@
 @media (min-width: 768px) { .cta-duo { grid-template-columns: 1fr 1fr; } }
 .cta-duo .side-card { align-content: start; padding: 26px; }
 .cta-sec { margin-bottom: 40px; }
+#admin-clave { margin-bottom: 40px; padding: 22px; }
 .cta-h { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--solis-charcoal); }
 .cta-sec > .small { padding: 18px 0; }
 .rv { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px; padding: 16px 0; border-bottom: 1px solid var(--border); }

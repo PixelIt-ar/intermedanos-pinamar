@@ -8,6 +8,10 @@ body {
   -webkit-font-smoothing: antialiased; padding-bottom: 96px;
 }
 @media (min-width: 1024px) { body { padding-bottom: 0; } }
+/* El pie queda al fondo aunque la pestaña sea corta (los 96 px son el lugar del dock en el celular) */
+main { display: flex; flex-direction: column; min-height: calc(100vh - 96px); min-height: calc(100dvh - 96px); }
+main > .foot { margin-top: auto; }
+@media (min-width: 1024px) { main { min-height: 100vh; min-height: 100dvh; } }
 img { max-width: 100%; display: block; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }

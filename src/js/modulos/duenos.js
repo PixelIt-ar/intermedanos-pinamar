@@ -186,6 +186,18 @@ export async function resolverPedido(id, aprobar) {
   await Promise.all([cargarPedidosAdmin(), cargarFichas(), refrescarCuenta()]);
 }
 
+// /#admin: lleva a Mi cuenta y muestra la clave de administración (antes pide la cuenta)
+export function abrirAdmin() {
+  switchTab('cuenta');
+  conCuenta(function () {
+    switchTab('cuenta');
+    refrescarCuenta();
+    if (sesion.yo.admin) { quickAction('Tu cuenta ya administra'); return; }
+    document.getElementById('admin-clave').classList.remove('hidden-el');
+    document.getElementById('admin-clave-input').focus();
+  });
+}
+
 export function activarAdmin(ev) {
   enviarFormulario(ev, async function (campos, form) {
     await llamarApi('POST', '/admin/activar', campos);

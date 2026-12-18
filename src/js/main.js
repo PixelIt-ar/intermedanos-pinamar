@@ -7,7 +7,7 @@ import { closeModal, openModal, quickAction, scrollImperdibles, switchTab, toggl
 import { findFeed, findPlace, renderCounts } from './base/utils.js';
 import { addEventToMyDay, renderAgenda, renderAgendaPreview, setAgendaCat, setAgendaDay, setAgendaLoc } from './modulos/agenda.js';
 import { borrarMiCuenta, cambiarIngreso, cargarCuenta, conCuenta, enviarIngreso, ingresoSuelto, irACuenta, refrescarCuenta, salirDeLaCuenta } from './modulos/cuenta.js';
-import { abrirAgendaDelLugar, abrirFicha, activarAdmin, buscarMiLugar, elegirMiLugar, enviarFicha, enviarTitular, resolverPedido, responderPedido, soyDueno } from './modulos/duenos.js';
+import { abrirAdmin, abrirAgendaDelLugar, abrirFicha, activarAdmin, buscarMiLugar, elegirMiLugar, enviarFicha, enviarTitular, resolverPedido, responderPedido, soyDueno } from './modulos/duenos.js';
 import { bookFeedItem, createNewUserGastroPost, filterGastroPage, filterSocialCards, rerenderFeeds, toggleCardSaved } from './modulos/feed.js';
 import { cargarFichas } from './modulos/fichas.js';
 import { renderCategoryChips, renderLegend } from './modulos/filtros.js';
@@ -97,10 +97,15 @@ if (/^(www\.)?intermedanos\.com$|^www\.intermedanospinamar\.com$/.test(location.
   location.replace('https://intermedanospinamar.com' + location.pathname + location.search + location.hash);
 }
 cargarFichas();
-cargarCuenta().then(function () {
-  // Links directos para compartir: /#cuenta, /#tengo-un-lugar y /#admin
+// Links directos para compartir: /#cuenta, /#tengo-un-lugar y /#admin. También cuando se
+// escriben con la página ya abierta (cambiar solo el # no la vuelve a cargar).
+function abrirDesdeElLink() {
   if (location.hash === '#cuenta') irACuenta();
   if (location.hash === '#tengo-un-lugar') soyDueno('');
-  if (location.hash === '#admin') conCuenta(function () { irACuenta(); document.getElementById('admin-clave').classList.remove('hidden-el'); });
+  if (location.hash === '#admin') abrirAdmin();
+}
+cargarCuenta().then(function () {
+  abrirDesdeElLink();
+  window.addEventListener('hashchange', abrirDesdeElLink);
 });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) refrescarCuenta(); });
