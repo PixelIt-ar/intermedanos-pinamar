@@ -106,6 +106,10 @@ export function renderCuenta() {
   const etiqueta = document.getElementById('top-auth-label'), yo = sesion.yo;
   const avisos = yo ? yo.lugares.reduce(function (n, l) { return n + l.pendientes; }, 0) : 0;
   if (etiqueta) etiqueta.textContent = yo ? yo.nombre.split(' ')[0] + (avisos ? ' · ' + avisos : '') : '';
+  // En /#admin, quien tiene cuenta y todavía no administra ve el campo para la clave,
+  // entre por donde entre (la ventana de ingreso, los botones de la pestaña o ya con sesión)
+  const clave = document.getElementById('admin-clave');
+  if (clave) clave.classList.toggle('hidden-el', !(yo && !yo.admin && location.hash === '#admin'));
   const box = document.getElementById('cuenta-box');
   if (!box) return;
   document.getElementById('cuenta-titulo').textContent = yo ? 'Hola, ' + yo.nombre.split(' ')[0] : 'Tu cuenta en Intermédanos';
