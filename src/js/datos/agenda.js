@@ -1,12 +1,11 @@
 // Agenda: eventos por venir, de la agenda municipal de Pinamar y las ticketeras.
-// Lo genera scripts/agenda.mjs (npm run agenda): no editarlo a mano. Última actualización: 2026-12-18.
+// Lo genera scripts/agenda.mjs (npm run agenda): no editarlo a mano. Última actualización: 2026-12-19.
 // price: 'free' (gratis), un importe o 'info' (la fuente no lo dice). Sin pinId = no está en el mapa.
 // url: ficha del evento. tickets y seller: dónde se compra. src: de dónde salió.
 export const AGENDA_CATS = { musica: 'Música', cultura: 'Cultura', deporte: 'Deporte', paseo: 'Paseos y más' };
 export const AGENDA_EVENTS = [
-  { date: '2026-12-18', time: '21:00', title: 'Experiencia Rock Nacional', place: 'Refugio Pinamar', cat: 'musica', loc: 'pinamar', price: 'free', pinId: 'b3', url: 'https://agenda.pinamar.gob.ar/evento/experiencia-rock-nacional/', src: 'municipal' },
-  { date: '2026-12-18', time: '22:00', title: 'Roca y Giro', place: 'Templeton Music Bar', cat: 'musica', loc: 'carilo', price: 'free', pinId: 'b23', url: 'https://agenda.pinamar.gob.ar/evento/roca-y-giro/', src: 'municipal' },
-  { date: '2026-12-19', time: '16:00', title: 'Exodus Reggae Music', place: 'Barra Beach', cat: 'cultura', loc: 'pinamar', price: 'info', url: 'https://agenda.pinamar.gob.ar/evento/exodus-reggae-music/', src: 'municipal' },
+  { date: '2026-12-19', time: '11:00', title: 'Pintura al aire libre en Pinamar: Arte, tarot y geometría sagrada', place: 'Nelson Beach', cat: 'cultura', loc: 'pinamar', price: 'info', url: 'https://agenda.pinamar.gob.ar/evento/pintura-al-aire-libre-en-pinamar-arte-tarot-y-geometria-sagrada/', src: 'municipal' },
+  { date: '2026-12-19', time: '16:00', title: 'Exodus Reggae Music', place: 'Barra Beach', cat: 'cultura', loc: 'pinamar', price: 'free', url: 'https://agenda.pinamar.gob.ar/evento/exodus-reggae-music/', src: 'municipal' },
   { date: '2026-12-19', time: '19:00', title: 'El Capricho | Un Viaje en el Tiempo', place: 'Pinamar · lugar en la ficha', cat: 'cultura', loc: 'pinamar', price: '$30.000', url: 'https://agenda.pinamar.gob.ar/evento/el-capricho-un-viaje-en-el-tiempo/', src: 'municipal' },
   { date: '2026-12-19', time: '20:00', title: 'Vidas ejemplares', place: 'Biblioteca Popular Manuel Belgrano', cat: 'cultura', loc: 'pinamar', price: 'free', pinId: 'c1', url: 'https://agenda.pinamar.gob.ar/evento/vidas-ejemplares/', src: 'municipal' },
   { date: '2026-12-19', time: '21:00', title: 'Cirilo Fernandez E-4teto', place: 'Refugio Pinamar', cat: 'musica', loc: 'pinamar', price: 'free', pinId: 'b3', url: 'https://agenda.pinamar.gob.ar/evento/cirilo-fernandez-e-4teto/', src: 'municipal' },
