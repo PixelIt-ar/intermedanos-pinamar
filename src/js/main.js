@@ -3,6 +3,7 @@
 
 import { AGENDA_EVENTS } from './datos/agenda.js';
 import { FULL_GUIA_DATA } from './datos/lugares.js';
+import { CATS } from './datos/rubros.js';
 import { closeModal, openModal, quickAction, scrollImperdibles, switchTab, toggleSolisTheme, updateTopState } from './base/ui.js';
 import { findFeed, findPlace, renderCounts } from './base/utils.js';
 import { addEventToMyDay, renderAgenda, renderAgendaPreview, setAgendaCat, setAgendaDay, setAgendaLoc } from './modulos/agenda.js';
@@ -97,12 +98,19 @@ if (/^(www\.)?intermedanos\.com$|^www\.intermedanospinamar\.com$/.test(location.
   location.replace('https://intermedanospinamar.com' + location.pathname + location.search + location.hash);
 }
 cargarFichas();
-// Links directos para compartir: /#cuenta, /#tengo-un-lugar y /#admin. También cuando se
-// escriben con la página ya abierta (cambiar solo el # no la vuelve a cargar).
+// Links directos para compartir: /#cuenta, /#tengo-un-lugar y /#admin, y los de las páginas para
+// buscadores (scripts/paginas.mjs): /#lugar/<id>, /#mapa, /#mapa/<rubro>, /#guia y /#agenda.
+// También cuando se escriben con la página ya abierta (cambiar solo el # no la vuelve a cargar).
 function abrirDesdeElLink() {
-  if (location.hash === '#cuenta') irACuenta();
-  if (location.hash === '#tengo-un-lugar') soyDueno('');
-  if (location.hash === '#admin') abrirAdmin();
+  const h = decodeURIComponent(location.hash);
+  if (h === '#cuenta') irACuenta();
+  if (h === '#tengo-un-lugar') soyDueno('');
+  if (h === '#admin') abrirAdmin();
+  if (h === '#guia' || h === '#agenda') switchTab(h.slice(1));
+  // El mapa se arma unos milisegundos después de cargar (initInAppMaps)
+  const lugar = /^#lugar\/(.+)$/.exec(h), rubro = /^#mapa(?:\/(\w+))?$/.exec(h);
+  if (lugar && findPlace(lugar[1])) setTimeout(function () { focusPinInsideOurWeb(lugar[1], true); }, 350);
+  if (rubro) setTimeout(function () { if (rubro[1] && CATS[rubro[1]]) openMapWithCategory(rubro[1]); else switchTab('mapa'); }, 350);
 }
 cargarCuenta().then(function () {
   abrirDesdeElLink();

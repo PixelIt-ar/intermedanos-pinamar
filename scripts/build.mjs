@@ -5,6 +5,8 @@
 //   src/js/main.js + módulos            ->  dist/app.js   (esbuild)
 //   src/estilos/index.css + secciones   ->  dist/app.css  (esbuild)
 //   public/                             ->  dist/         (tal cual: fotos y logo)
+//   scripts/paginas.mjs                 ->  dist/lugares/, dist/<rubro>/, guia/, agenda/, 404.html,
+//                                           sitemap.xml, robots.txt (páginas para buscadores, sin JS)
 //
 // Después corre chequeos que el navegador no avisaría hasta que alguien toque el botón:
 // íconos inexistentes, funciones que el HTML llama y no están en window, imports que faltan
@@ -112,9 +114,34 @@ if (errores.length) {
   console.error('\nEl build falló:\n- ' + [...new Set(errores)].join('\n- ') + '\n');
   process.exit(1);
 }
+// ---------------------------------------------------------------- páginas para buscadores
+// Una por lugar, una por rubro, la guía, la agenda, 404, sitemap.xml y robots.txt (scripts/paginas.mjs)
+await build({
+  entryPoints: [join(SRC, 'estilos', 'paginas.css')],
+  outfile: join(DIST, 'paginas.css'),
+  bundle: true,
+  minify: true,
+  charset: 'utf8',
+  logLevel: 'warning',
+});
+const { armarPaginas } = await import('./paginas.mjs');
+const paginas = await armarPaginas({ SRC, DIST });
+
+// 5) Los links internos de la app (href="/guia/", "/paradores/"...) tienen que existir en dist/
+for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {
+  const ruta = m[1], abs = join(DIST, ruta);
+  if (ruta === '/') continue;
+  if (!(existsSync(abs) && statSync(abs).isFile()) && !existsSync(join(abs, 'index.html'))) errores.push('Link a una página que no existe: ' + ruta);
+}
+if (errores.length) {
+  console.error('\nEl build falló:\n- ' + [...new Set(errores)].join('\n- ') + '\n');
+  process.exit(1);
+}
+
 const kb = (f) => (statSync(join(DIST, f)).size / 1024).toFixed(0) + ' KB';
 console.log('dist listo · index.html ' + kb('index.html') + ' · app.js ' + kb('app.js') + ' · app.css ' + kb('app.css') +
-  ' · ' + modulos.length + ' módulos · ' + simbolos.size + ' íconos');
+  ' · ' + modulos.length + ' módulos · ' + simbolos.size + ' íconos · ' + paginas.urls + ' páginas en el sitemap (' +
+  paginas.lugares + ' lugares, ' + paginas.eventos + ' eventos)');
 
 // ---------------------------------------------------------------- utilidades
 function archivos(dir) {

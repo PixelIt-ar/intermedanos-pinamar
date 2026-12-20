@@ -27,7 +27,9 @@ src/worker.js  API (/api/health)
 public/img/    fotos y logo
 ```
 
-`scripts/build.mjs` junta todo en `dist/` y chequea que no falten íconos, funciones ni imports. Las fotos `st-*` son de referencia (Wikimedia Commons, con sus créditos en la app) hasta tener fotos propias.
+`scripts/build.mjs` junta todo en `dist/` y chequea que no falten íconos, funciones ni imports. Las fotos `st-*` son de referencia (Wikimedia Commons, con sus créditos en la app) hasta tener fotos propias; las `lu-*` son de cada lugar (su Instagram o su web).
+
+Para los buscadores, `scripts/paginas.mjs` arma además páginas en HTML plano: una por lugar (`/lugares/<nombre>/`), una por rubro (`/paradores/`, `/restaurantes/`...), la guía (`/guia/`) y la agenda (`/agenda/`), con datos estructurados de schema.org, `sitemap.xml` y `robots.txt`.
 
 ## Desarrollo y despliegue
 ```bash

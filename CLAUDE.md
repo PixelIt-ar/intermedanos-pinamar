@@ -16,17 +16,17 @@ npm run build      # arma dist/ y corre los chequeos (wrangler lo hace solo ante
 npm run agenda     # trae los eventos por venir de la agenda municipal a datos/agenda.js (correrlo seguido y publicar)
 npm run db         # crea o actualiza las tablas en la base local (npm run db:prod en la real, antes de publicar)
 npm run probar     # prueba la API contra el servidor local (-- http://127.0.0.1:PUERTO); necesita .dev.vars con ADMIN_KEY
-npm run dev        # wrangler dev — servidor local; vuelve a armar dist/ cuando cambia src/ o public/
+npm run dev        # wrangler dev — servidor local; vuelve a armar dist/ cuando cambia src/ o public/ (si cambia scripts/, npm run build a mano)
 npm run deploy     # wrangler deploy — publica directo en los dominios en vivo y en workers.dev (no hay entorno de staging)
 ```
 
-No hay tests ni linter. `npm run build` es el chequeo: falla si un ícono no existe, si una función que llama un `onclick` no está en `window`, si un módulo usa un nombre de otro sin importarlo o si hay ids repetidos. Lo demás (mapa, pestañas, modales) hay que probarlo en el navegador con `npm run dev`, a 390 px y a 1440 px de ancho.
+No hay tests ni linter. `npm run build` es el chequeo: falla si un ícono no existe, si una función que llama un `onclick` no está en `window`, si un módulo usa un nombre de otro sin importarlo, si hay ids repetidos o si un `href="/..."` de la app apunta a una página que no existe. Lo demás (mapa, pestañas, modales) hay que probarlo en el navegador con `npm run dev`, a 390 px y a 1440 px de ancho.
 
 ## Estructura
 
 ```
 src/
-  worker.js          Worker: manda /api/* a api/; cualquier otra ruta devuelve la app
+  worker.js          Worker: manda /api/* a api/; cualquier otra ruta que no sea un archivo recibe 404.html con estado 404
   api/               API: index (rutas, cuentas), lugares (titulares, fichas, aprobación), reservas, util (claves, sesiones, límites)
   pagina/            HTML: index.html (esqueleto + <head>) y los parciales que incluye
     iconos.html        sprite SVG
@@ -36,6 +36,7 @@ src/
     modales/           un archivo por modal
   estilos/           CSS: index.css importa las secciones en el orden de la cascada
     tokens.css         variables de color y modos (goma, salvia)
+    paginas.css        estilos de las páginas para buscadores (se empaqueta aparte en dist/paginas.css)
     explorar/, pestanas/   misma división que pagina/
   js/                JS del cliente en módulos ES
     main.js            entrada: window, delegación de clics y primer render
@@ -45,8 +46,9 @@ src/
 migrations/          tablas de D1
 public/img/          fotos y logo (se copian tal cual)
 scripts/build.mjs    arma dist/ y chequea
+scripts/paginas.mjs  páginas para buscadores: lugares/, un rubro por carpeta, guia/, agenda/, 404, sitemap y robots
 scripts/agenda.mjs   genera src/js/datos/agenda.js (npm run agenda)
-dist/                generado (no se commitea): index.html, app.js, app.css, img/
+dist/                generado (no se commitea): index.html, app.js, app.css, img/ y las páginas para buscadores
 ```
 
 ## Arquitectura
@@ -54,6 +56,10 @@ dist/                generado (no se commitea): index.html, app.js, app.css, img
 ### Build y publicación
 
 `scripts/build.mjs` reemplaza cada `<!-- incluir: ruta -->` de `src/pagina/` por ese archivo (rutas relativas a `src/pagina/`, pueden anidarse), empaqueta `src/js/main.js` en `dist/app.js` y `src/estilos/index.css` en `dist/app.css` con esbuild, y copia `public/`. `wrangler.jsonc` lo corre como build propio antes de dev y deploy. Cloudflare sirve `dist/` directo (la página en `/` es `dist/index.html`); al Worker solo llegan las rutas que no son un archivo. Los endpoints nuevos van en `src/api/`.
+
+### Buscadores (SEO)
+
+La app es una sola página con pestañas que arma JS, así que Google no ve los lugares uno por uno. `scripts/paginas.mjs` (lo llama el build) arma HTML plano, sin JS, con los mismos datos: `/lugares/<nombre>/` (488, con contacto, datos estructurados de schema.org y "Ver en el mapa" → `/#lugar/<id>`), un rubro por carpeta (`/paradores/`, `/restaurantes/`... según `RUBROS` en ese archivo, por localidad), `/guia/`, `/agenda/` (eventos de hoy en adelante con `Event`; se rearma con la publicación diaria), `404.html`, `sitemap.xml` y `robots.txt`. Les suma lo que publicaron los titulares pidiendo `GET /api/lugares` a la app en vivo (sin red usa solo el repo; `SIN_FICHAS=1` lo saltea). Las rutas salen del nombre: si dos se llaman igual, suman localidad e id; renombrar un lugar cambia su dirección. Un rubro nuevo de `CATS` necesita su entrada en `RUBROS`. El sprite (`img/sprite.svg`, de `iconos.html` sin comentarios) y `paginas.css` van con `?v=<hash>` porque el navegador guarda el sprite de los `<use>` en memoria. La portada tiene canónica a intermedanospinamar.com (los otros tres dominios muestran lo mismo), Open Graph con `img/compartir.jpg`, JSON-LD de la guardería en el `<head>` y los links a la guía en el pie. La app atiende `/#lugar/<id>`, `/#mapa`, `/#mapa/<rubro>`, `/#guia` y `/#agenda` (`abrirDesdeElLink` en `main.js`).
 
 ### Cuentas, titulares y reservas
 
