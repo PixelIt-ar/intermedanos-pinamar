@@ -1,4 +1,6 @@
 /* Padok */
+.pk-logo--cabeza { width: 150px; margin-bottom: 12px; }
+@media (min-width: 1024px) { .pk-logo--cabeza { width: 176px; } }
 .padok { display: grid; gap: 22px; padding-bottom: 56px; }
 @media (min-width: 1024px) { .padok { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); } }
 .stream { position: relative; min-height: 360px; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; color: var(--faro); background: var(--goma); }

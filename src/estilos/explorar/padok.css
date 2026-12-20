@@ -10,6 +10,8 @@
 @media (min-width: 768px) { .pk-franja::before { background: linear-gradient(90deg, #121411 0, #121411 32%, rgba(18, 20, 17, 0.75) 50%, rgba(18, 20, 17, 0) 78%); } }
 .pk-franja__copy { display: grid; gap: 12px; justify-items: start; max-width: 560px; }
 .pk-franja .pk-tag { color: var(--padok-bengala); }
+.pk-franja .pk-logo { width: 156px; margin-bottom: 2px; }
+@media (min-width: 1024px) { .pk-franja .pk-logo { width: 188px; } }
 .pk-franja .h3 { font-size: clamp(26px, 3vw, 36px); }
 .pk-franja__meta { font: 500 11.5px var(--font-mono); letter-spacing: 0.1em; color: rgba(242, 239, 232, 0.78); }
 .pk-franja__datos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; width: 100%; padding: 12px 0; border-block: 1px solid rgba(242, 239, 232, 0.18); }

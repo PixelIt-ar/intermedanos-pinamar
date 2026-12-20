@@ -1,15 +1,14 @@
-// Sponsors, plan por voz (Hark) y créditos de las fotos.
+// Publicidad ("Publicitá acá"), plan por voz (Hark) y créditos de las fotos.
 
 import { PHOTO_CREDITS } from '../datos/creditos.js';
-import { closeModal, openModal, quickAction } from '../base/ui.js';
+import { closeModal } from '../base/ui.js';
+import { escribirALaGuarderia } from './contacto.js';
 import { esc } from '../base/utils.js';
 import { addPlaceToMyDay } from './mi-dia.js';
 
-export function openSponsorDetail(title, body, ctaText) {
-  document.getElementById('story-modal-title').textContent = title;
-  document.getElementById('story-modal-body').textContent = body;
-  document.getElementById('story-modal-cta').textContent = ctaText;
-  openModal('story-modal');
+// "Publicitá acá": abre el WhatsApp de la guardería con el pedido escrito
+export function pedirPublicidad() {
+  escribirALaGuarderia('Hola! Quiero publicitar en Intermédanos Pinamar (intermedanospinamar.com). ¿Me pasan las opciones y los precios?');
 }
 
 export function executeHarkVoicePlan() {

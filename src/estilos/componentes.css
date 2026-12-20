@@ -15,6 +15,11 @@
 .btn.pk { background: var(--padok-bengala); color: var(--padok-tinta); font: 600 13.5px/1.1 var(--font-padok); letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 10px 22px -10px rgba(255, 79, 26, 0.7); }
 .btn.pk:hover { box-shadow: 0 14px 26px -10px rgba(255, 79, 26, 0.85); }
 .pk-tag { font: 600 11.5px var(--font-padok); letter-spacing: 0.14em; text-transform: uppercase; color: var(--padok-ink); }
+/* Logo Roost de Padok MX: -claro para fondo claro, -oscuro para fondo oscuro (o foto). Con las dos, cambia con el modo noche */
+.pk-logo { display: block; height: auto; }
+.pk-logo--oscuro { display: none; }
+html[data-theme="social-dark"] .pk-logo--claro { display: none; }
+html[data-theme="social-dark"] .pk-logo--oscuro { display: block; }
 .pill, .maps-pill-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 10px 18px; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 55%, transparent);

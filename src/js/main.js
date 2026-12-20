@@ -17,7 +17,7 @@ import { agregarPropio, addPlaceToMyDay, cambiarDelDia, cargarMiDia, quitarDelDi
 import { renderPadok } from './modulos/padok.js';
 import { abrirReserva, cancelarReserva, enviarReserva } from './modulos/pedidos.js';
 import { bookTravesia, confirmUTVOrder, pickSeg, subscribeWhatsapp } from './modulos/reservas.js';
-import { executeHarkVoicePlan, openSponsorDetail, renderCredits } from './modulos/varios.js';
+import { executeHarkVoicePlan, pedirPublicidad, renderCredits } from './modulos/varios.js';
 
 // Estado compartido entre módulos
 window.__selectedMapPin = FULL_GUIA_DATA[0];
@@ -29,7 +29,7 @@ Object.assign(window, {
   enviarFicha, enviarIngreso, enviarReserva, enviarTitular, irACuenta, salirDeLaCuenta, soyDueno,
   addPlaceToMyDay, bookTravesia, closeModal, confirmUTVOrder, createNewUserGastroPost, executeHarkVoicePlan,
   filterGastroPage, filterSocialCards, focusPinInsideOurWeb, jumpSearchFromHero,
-  openGuiaWithCat, openMapWithCategory, openModal, openSponsorDetail, pickSeg, popupAct,
+  openGuiaWithCat, openMapWithCategory, openModal, pedirPublicidad, pickSeg, popupAct,
   postWazeAlert, quickAction, renderFullGuia, renderMapSideList, scrollImperdibles, setAgendaCat,
   setAgendaDay, setAgendaLoc, setGuiaLoc, showMoreGuia, subscribeWhatsapp,
   switchTab, toggleGoogleMapTileLayer, toggleSolisTheme, triggerInAppSOSBeacon
