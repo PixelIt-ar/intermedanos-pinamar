@@ -1,0 +1,51 @@
+/* Buscador: el campo de la portada y el de la lupa de la barra (buscar-modal), con sus sugerencias */
+.buscador { position: relative; width: 100%; }
+.buscador__campo { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 6px 0 18px; border-radius: 999px; background: var(--solis-card); color: var(--solis-charcoal); border: 1px solid var(--border-strong); }
+.buscador__campo > .ic { font-size: 20px; color: var(--solis-muted); flex: none; }
+.buscador__campo input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none; color: inherit; font-size: 16px; }
+.buscador__campo input::-webkit-search-cancel-button { display: none; }
+.buscador__campo input::placeholder { color: var(--solis-muted); }
+.buscador__campo .btn { flex: none; padding: 11px 20px; }
+.buscador__campo:focus-within { border-color: var(--solis-ladrillo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--solis-ladrillo) 22%, transparent); }
+
+/* Lista de sugerencias */
+.sug { display: grid; gap: 1px; color: var(--solis-charcoal); }
+.sug .sug__h { margin: 10px 10px 4px; font: 500 10.5px var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--solis-muted); }
+.sug .sug__h:first-child { margin-top: 4px; }
+.sug__fila { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: inherit; text-align: left; text-decoration: none; }
+.sug__fila:hover, .sug__fila.is-sel, .sug__todo:hover, .sug__todo.is-sel { background: var(--solis-cream); }
+.sug__fila b { display: block; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug__fila > span:not(.sug__ic) > span { display: block; font-size: 12.5px; color: var(--solis-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug__fila em { font: 500 12px var(--font-mono); font-style: normal; color: var(--solis-muted); }
+.sug__fila em .ic { font-size: 15px; }
+.sug__ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c, var(--solis-ladrillo)) 15%, transparent); color: var(--c, var(--solis-ladrillo)); }
+.sug__ic .ic { font-size: 18px; }
+.sug__fecha { border-radius: 10px; font: 700 10.5px/1.1 var(--font-mono); text-transform: uppercase; text-align: center; letter-spacing: 0.02em; }
+.sug__todo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; padding: 12px; border: 0; border-top: 1px solid var(--border); border-radius: 0 0 12px 12px; background: none; font-weight: 600; font-size: 14px; color: var(--solis-ladrillo); }
+.sug .sug__vacio { padding: 14px 12px; font-size: 14px; color: var(--solis-muted); }
+
+/* En la portada: flota sobre la foto y las sugerencias se despliegan abajo */
+.buscador--portada { max-width: 580px; margin: 4px 0 6px; }
+.buscador--portada .buscador__campo { height: 60px; border-color: transparent; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28); }
+.buscador--portada .sug { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 8px); max-height: min(440px, 62vh); overflow-y: auto; padding: 8px; border-radius: 18px; background: var(--solis-card); border: 1px solid var(--border); box-shadow: 0 26px 54px rgba(0, 0, 0, 0.38); }
+.buscador--portada .sug--arriba { top: auto; bottom: calc(100% + 8px); }
+@media (max-width: 520px) {
+  .buscador--portada .buscador__campo { height: 56px; padding-right: 18px; }
+  .buscador--portada .buscador__campo .btn { display: none; }
+  .buscador__campo input { font-size: 15.5px; }
+}
+
+/* Lupa de la barra: con la palabra "buscar" en pantallas anchas */
+.tool--buscar span { display: none; font-size: 13px; font-weight: 600; }
+@media (min-width: 1360px) { .tool--buscar { padding: 0 14px 0 11px; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); } .tool--buscar span { display: inline; } }
+
+/* Buscador rápido: arriba de todo, en el celular de borde a borde */
+.modal.modal--buscar { align-items: flex-start; }
+.modal--buscar .sheet { max-width: 620px; max-height: 100%; padding: max(12px, env(safe-area-inset-top)) 12px 12px; border-radius: 0 0 20px 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); }
+.modal--buscar .buscador__campo { padding-right: 6px; }
+.modal--buscar .close-btn { border: 0; }
+.modal--buscar .sug { margin-top: 8px; }
+@media (min-width: 768px) {
+  .modal.modal--buscar { padding-top: 11vh; }
+  .modal--buscar .sheet { max-height: 76vh; padding: 14px; border-radius: 20px; }
+}

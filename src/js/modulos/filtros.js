@@ -25,6 +25,7 @@ export function renderLegend() {
   const box = document.getElementById('home-legend');
   if (!box) return;
   box.innerHTML = CAT_ORDER.map(function (cat) {
-    return '<li><i style="background:' + CATS[cat].map + '"></i>' + CATS[cat].label + '<em>' + countCat(cat) + '</em></li>';
+    // Cada rubro abre el mapa completo con ese filtro
+    return '<li><button type="button" data-act="mapa-rubro" data-id="' + cat + '"><i style="background:' + CATS[cat].map + '"></i>' + CATS[cat].label + '<em>' + countCat(cat) + '</em></button></li>';
   }).join('');
 }

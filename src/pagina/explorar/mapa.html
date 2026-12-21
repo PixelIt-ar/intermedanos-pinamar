@@ -1,12 +1,12 @@
-<!-- Banda del mapa -->
-<section class="mapband franja-salvia">
+<!-- Banda del mapa: va pegada a "Explorá Pinamar", con el mapa grande y los rubros para filtrar -->
+<section class="mapband franja-salvia" id="mapa-portada">
   <div class="wrap mapband__grid">
     <div class="mapband__copy">
-      <p class="eyebrow">Mapa propio</p>
+      <p class="eyebrow">Mapa propio · sin salir de la app</p>
       <h2 class="h3"><span data-count="ALL"></span> lugares,<br>un solo mapa</h2>
-      <p class="small">Paradores, restaurantes, hoteles, guarderías, gomerías y servicios dibujados dentro de la app, con su WhatsApp, web o Instagram. Tocás un lugar y el mapa vuela hasta él, sin mandarte a otra página.</p>
+      <p class="small">Paradores, restaurantes, hoteles, actividades y servicios de Pinamar, Ostende, Valeria y Cariló, con su WhatsApp, web o Instagram. Tocás un lugar y el mapa vuela hasta él.</p>
       <ul class="legend" id="home-legend"></ul>
-      <button class="pill" onclick="switchTab('mapa')">abrir el mapa <svg class="ic"><use href="#i-arrow"/></svg></button>
+      <div class="hero__ctas"><button class="btn" onclick="switchTab('mapa')"><svg class="ic"><use href="#i-map"/></svg>abrir el mapa completo</button><button class="pill" onclick="abrirBuscador()"><svg class="ic"><use href="#i-search"/></svg>buscar un lugar</button></div>
     </div>
     <div class="mapbox"><div id="home-leaflet-map"></div><span class="corr-chip hidden-el" data-corredor><i class="corr-line"></i>CORREDOR SEGURO</span></div>
   </div>

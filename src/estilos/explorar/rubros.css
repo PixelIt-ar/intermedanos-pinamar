@@ -9,3 +9,6 @@
 .mood b { font-size: 12px; font-weight: 600; white-space: nowrap; }
 .mood em { font-style: normal; font: 500 10px var(--font-mono); letter-spacing: 0.12em; color: var(--solis-muted); text-transform: uppercase; display: none; }
 @media (min-width: 768px) { .mood b { font-size: 15px; } .mood em { display: block; } }
+/* En el celular, nombres cortos para que entren los cinco */
+.mood .corto { display: none; }
+@media (max-width: 520px) { .mood .largo { display: none; } .mood .corto { display: inline; } }

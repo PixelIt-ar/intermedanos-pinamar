@@ -6,14 +6,24 @@
 import { DIRECTORIO } from './directorio.js';
 import { inferLocalidad } from './rubros.js';
 
-export const FULL_GUIA_DATA = [
-  // 6 GUARDERÍAS
+// Primero lo de turismo (paradores, gastronomía y alojamiento, de directorio.js) y después lo de acá:
+// ese orden es el de la Guía, la lista del mapa y la ficha que muestra el mapa al abrir.
+export const FULL_GUIA_DATA = DIRECTORIO.concat([
+  // GUARDERÍAS, en el orden que pidió la guardería: primero Pinamar, después Valeria del Mar.
+  // Los datos de g7 a g12 son los que publica
+  // cada una (Instagram, web, ficha de Google Maps o Turismo), diciembre de 2026.
   { id: 'g1', cat: 'guarderia', icon: '🏁', color: '#E07A5F', approx: true, lat: -37.10442, lng: -56.87487, badge: 'GUARDERÍA · SEDE CORVINA', name: 'Guardería Intermédanos (Sede Corvina)', addr: 'De la Corvina 2047, Pinamar', info: 'Guardería, alquileres, lavados, service, traslados y ventas de cuatris y UTV. Lunes a lunes de 9:30 a 20:30.', wa: '1138499989', tel: '2254513221', ig: 'guarderiaintermedanos', web: 'https://guarderiaintermedanos.com/' },
   { id: 'g2', cat: 'guarderia', icon: '🏁', color: '#E07A5F', approx: true, lat: -37.10701, lng: -56.87822, badge: 'GUARDERÍA · SEDE CONSTITUCIÓN', name: 'Guardería Intermédanos (Sede Constitución)', addr: 'Av. Constitución 2243, Pinamar', info: 'Recepción rápida sobre avenida principal, boxes cubiertos y logística puerta a puerta.', wa: '1138499989', tel: '2254513221', ig: 'guarderiaintermedanos', web: 'https://guarderiaintermedanos.com/' },
+  { id: 'g7', cat: 'guarderia', icon: '🏁', color: '#C86247', lat: -37.108839, lng: -56.86891, badge: 'GUARDERÍA · VENTA Y SERVICE', name: 'Fix Toys', addr: 'Del Cazón 1354, Pinamar', info: 'Venta, guardería y servicio integral de UTV, cuatriciclos y motos. Dealer oficial de SSV Works.', wa: '2254509419', tel: '2254509419', ig: 'fixtoyspinamar' },
+  { id: 'g8', cat: 'guarderia', icon: '🏁', color: '#C86247', lat: -37.1088761, lng: -56.8691724, badge: 'GUARDERÍA', name: 'Guardería Dunas', addr: 'Del Cazón 1368, Pinamar', info: 'Guardería de UTV, cuatriciclos, motos y motos de agua, con service, mecánica, lavadero y traslados. Abierta todo el año.', wa: '2254611761', tel: '2254405440', ig: 'guarderia.dunas' },
+  { id: 'g5', cat: 'guarderia', icon: '🏁', color: '#C86247', approx: true, lat: -37.10318, lng: -56.86686, badge: 'GUARDERÍA', name: 'Guardería CMC', addr: 'Júpiter 959, Pinamar', tel: '2267448218' },
+  { id: 'g9', cat: 'guarderia', icon: '🏁', color: '#C86247', lat: -37.1036613, lng: -56.8753721, badge: 'GUARDERÍA · POLARIS', name: 'Blue Ink Polaris', addr: 'Del Lenguado 2034 y Av. Intermédanos, Pinamar', info: 'Concesionaria oficial Polaris: repuestos, indumentaria, taller, guardería y ventas.', wa: '2254605851', tel: '2254498188', ig: 'blueink_pinamar', web: 'https://blueink.com.ar/' },
   { id: 'g3', cat: 'guarderia', icon: '🏁', color: '#C86247', approx: true, lat: -37.10823, lng: -56.86822, badge: 'GUARDERÍA & REPUESTOS', name: 'Botto ATV', addr: 'De las Medusas 1475, Pinamar', info: 'Guarda de UTV/ATV, venta de accesorios e indumentaria off-road.' },
+  { id: 'g10', cat: 'guarderia', icon: '🏁', color: '#C86247', lat: -37.1078976, lng: -56.8686581, badge: 'GUARDERÍA Y VENTA', name: 'Block Guardería', addr: 'De las Medusas 1525, Pinamar', info: 'Guardería y venta de ATV, UTV y motos. No alquilan.', horario: 'Todos los días de 9 a 20.', tel: '2254513456', ig: 'guarderiablock.pinamar' },
   { id: 'g4', cat: 'guarderia', icon: '🏁', color: '#C86247', approx: true, lat: -37.1065, lng: -56.86475, badge: 'GUARDERÍA', name: 'Guardería HPS', addr: 'Del Pejerrey 1450, Pinamar', info: 'Guarda cubierta de vehículos todo terreno y trailers.' },
-  { id: 'g5', cat: 'guarderia', icon: '🏁', color: '#C86247', approx: true, lat: -37.10318, lng: -56.86686, badge: 'GUARDERÍA', name: 'Guardería CMC', addr: 'Júpiter 959, Pinamar', info: 'Resguardo de cuatriciclos, motos de enduro y embarcaciones.' },
-  { id: 'g6', cat: 'guarderia', icon: '🏁', color: '#C86247', approx: true, lat: -37.136, lng: -56.8855, badge: 'GUARDERÍA 24 HS', name: 'Candado Náutico & Off-Road', addr: 'Juan Díaz de Solís 2436, Valeria del Mar', info: 'Guarda monitoreada 24 hs para UTVs y motos de agua.' },
+  { id: 'g11', cat: 'guarderia', icon: '🏁', color: '#C86247', lat: -37.1421364, lng: -56.8942451, badge: 'ALQUILER Y GUARDERÍA', name: 'Nico Beach Racing', addr: 'Av. Espora 1498, Valeria del Mar', info: 'Alquiler de cuatriciclos, guardería, repuestos, accesorios e indumentaria.', wa: '2254424066', tel: '2254486914', ig: 'nico_beach_racing' },
+  { id: 'g12', cat: 'guarderia', icon: '🏁', color: '#C86247', lat: -37.1420089, lng: -56.8951403, badge: 'TALLER Y GUARDERÍA', name: 'El Flaco', addr: 'Av. Espora 1572, Valeria del Mar', info: 'Radiadores, taller y guardería.', tel: '2255508140', ig: 'radiadoreselflaco' },
+  { id: 'g6', cat: 'guarderia', icon: '🏁', color: '#C86247', approx: true, lat: -37.136, lng: -56.8855, badge: 'GUARDERÍA', name: 'Candado Náutico & Off-Road', addr: 'Juan Díaz de Solís 2436, Valeria del Mar', tel: '2254406972' },
 
   // 8 GOMERÍAS 4x4
   { id: 'm1', cat: 'gomeria', icon: '🛞', color: '#3B82F6', approx: true, lat: -37.10541, lng: -56.87001, badge: 'ESPECIALISTA UTV / 4x4', name: 'Neumáticos Carlitos', addr: 'Del Lenguado 1605, Pinamar', info: 'Destalonado en arena, parches y cubiertas off-road.' },
@@ -55,7 +65,7 @@ export const FULL_GUIA_DATA = [
   { id: 'i2', cat: 'servicio', approx: true, lat: -37.1052, lng: -56.8821, badge: 'ATENCIÓN AL TURISTA', name: 'Centro de atención al turista Pinamar', addr: 'Av. Bunge 2552, Pinamar', info: 'Todos los días de 11 a 18 hs · (02254) 48-2242.', wa: '2254590372', tel: '2254482242', web: 'https://pinamar.tur.ar/' },
   { id: 'i3', cat: 'servicio', lat: -37.14281, lng: -56.8853, badge: 'ATENCIÓN AL TURISTA', name: 'Centro de atención al turista Valeria', addr: 'Av. Espora y Bathurst, Valeria del Mar', info: 'Todos los días de 11 a 18 hs · (02254) 49-4546.', tel: '2254494546' },
   { id: 'i4', cat: 'servicio', lat: -37.16421, lng: -56.9032, badge: 'ATENCIÓN AL TURISTA', name: 'Centro de atención al turista Cariló', addr: 'Av. Divisadero y Cerezo, Cariló', info: 'Fines de semana largos de 11 a 18 hs · (02254) 49-0231.', tel: '2254490231' }
-].concat(DIRECTORIO);
+]);
 
 // Corredor Seguro: apagado desde diciembre de 2026, hasta confirmar cómo quedó la medida judicial que
 // prohíbe circular con UTV, cuatris y 4x4 en La Frontera. En true vuelven la línea y los carteles del mapa.

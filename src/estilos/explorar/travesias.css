@@ -1,6 +1,6 @@
 /* Travesías */
 .trav { display: grid; gap: 18px; }
-@media (min-width: 900px) { .trav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; } }
+@media (min-width: 900px) { .trav { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 22px; } }
 .trav-card { display: grid; border-radius: 14px; overflow: hidden; background: var(--solis-card); border: 1px solid var(--border); }
 @media (min-width: 560px) { .trav-card { grid-template-columns: 42% minmax(0, 1fr); } }
 .trav-card__ph { position: relative; min-height: 220px; }
@@ -11,3 +11,6 @@
 .trav-card li { font: 500 10px var(--font-mono); letter-spacing: 0.12em; padding: 6px 9px; border-radius: 5px; background: var(--solis-cream); color: var(--solis-muted); }
 .trav-card__foot { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 6px; }
 .trav-card .pill { color: var(--solis-charcoal); }
+/* Fuera de temporada: la foto apagada y el rótulo en naranja */
+.trav-card--off .trav-card__ph img { filter: grayscale(0.75) brightness(0.9); }
+.trav-card--off .tag { background: var(--solis-ladrillo); color: #fff; }

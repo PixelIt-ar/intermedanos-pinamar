@@ -23,13 +23,14 @@ export function openGuiaWithCat(cat) {
   setGuiaCategory(cat);
 }
 
-export function jumpSearchFromHero(val) {
+// sinFoco: cuando ya se buscó desde otro lado, para que en el celular no vuelva a salir el teclado
+export function jumpSearchFromHero(val, sinFoco) {
   switchTab('guia');
   const inp = document.getElementById('guia-search-input');
   if (inp) {
     inp.value = val || '';
     renderFullGuia();
-    setTimeout(function () { inp.focus(); }, 60);
+    if (!sinFoco) setTimeout(function () { inp.focus(); }, 60);
   }
 }
 

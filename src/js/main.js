@@ -6,6 +6,7 @@ import { FULL_GUIA_DATA } from './datos/lugares.js';
 import { CATS } from './datos/rubros.js';
 import { closeModal, openModal, quickAction, scrollImperdibles, switchTab, toggleSolisTheme, updateTopState } from './base/ui.js';
 import { findFeed, findPlace, renderCounts } from './base/utils.js';
+import { abrirBuscador, clicFueraDelBuscador, elegirSugerencia, enviarBuscador, sugerir, teclaBuscador } from './modulos/buscar.js';
 import { addEventToMyDay, renderAgenda, renderAgendaPreview, setAgendaCat, setAgendaDay, setAgendaLoc } from './modulos/agenda.js';
 import { borrarMiCuenta, cambiarIngreso, cargarCuenta, conCuenta, enviarIngreso, ingresoSuelto, irACuenta, refrescarCuenta, salirDeLaCuenta } from './modulos/cuenta.js';
 import { abrirAdmin, abrirAgendaDelLugar, abrirFicha, activarAdmin, buscarMiLugar, elegirMiLugar, enviarFicha, enviarTitular, resolverPedido, responderPedido, soyDueno } from './modulos/duenos.js';
@@ -21,11 +22,13 @@ import { bookTravesia, confirmUTVOrder, pickSeg, subscribeWhatsapp } from './mod
 import { executeHarkVoicePlan, pedirPublicidad, renderCredits } from './modulos/varios.js';
 
 // Estado compartido entre módulos
-window.__selectedMapPin = FULL_GUIA_DATA[0];
+// El mapa abre con un parador elegido (Kota Beach)
+window.__selectedMapPin = findPlace('p1') || FULL_GUIA_DATA[0];
 
 // Funciones que llaman los onclick="..." del markup y los botones de los popups del mapa.
 // Los módulos no crean variables globales: todo lo que el HTML llama tiene que estar en esta lista.
 Object.assign(window, {
+  abrirBuscador, enviarBuscador, sugerir, teclaBuscador,
   abrirFicha, activarAdmin, agregarPropio, borrarMiCuenta, buscarMiLugar, cambiarIngreso, elegirMiLugar,
   enviarFicha, enviarIngreso, enviarReserva, enviarTitular, irACuenta, salirDeLaCuenta, soyDueno,
   addPlaceToMyDay, bookTravesia, closeModal, confirmUTVOrder, createNewUserGastroPost, executeHarkVoicePlan,
@@ -38,6 +41,7 @@ Object.assign(window, {
 
 // Un solo manejador para los botones que arma el código (data-act + data-id)
 document.addEventListener('click', function (e) {
+  clicFueraDelBuscador(e.target);
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.getAttribute('data-act');
@@ -45,6 +49,7 @@ document.addEventListener('click', function (e) {
   if (act === 'pin') focusPinInsideOurWeb(id, true);
   else if (act === 'pin-soft') focusPinInsideOurWeb(id, false);
   else if (act === 'map-cat') filterMapMarkers(id);
+  else if (act === 'mapa-rubro') openMapWithCategory(id);
   else if (act === 'guia-cat') setGuiaCategory(id);
   else if (act === 'place-day') { const p = findPlace(id); if (p) addPlaceToMyDay(p.name, p.addr, p.id); }
   else if (act === 'place-cta') { const p = findPlace(id); const cta = p && popupCta(p); if (cta) popupAct(cta.k, FULL_GUIA_DATA.indexOf(p)); }
@@ -66,6 +71,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'ir-guia') openGuiaWithCat(id);
   else if (act === 'abrir') openModal(id);
   else if (act === 'dia-quitar') quitarDelDia(id);
+  else if (act.indexOf('sug-') === 0) elegirSugerencia(act, id);
   else if (act === 'ev-day') { const ev = AGENDA_EVENTS[Number(id)]; if (ev) addEventToMyDay(ev); }
 });
 
@@ -74,6 +80,8 @@ document.addEventListener('change', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') document.querySelectorAll('.modal:not(.hidden-el)').forEach(function (m) { closeModal(m.id); });
+  // La tecla / abre el buscador, salvo que se esté escribiendo en un campo
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.target.isContentEditable && !document.querySelector('.modal:not(.hidden-el)')) { e.preventDefault(); abrirBuscador(); }
 });
 window.addEventListener('scroll', updateTopState, { passive: true });
 window.addEventListener('load', initInAppMaps);
@@ -89,7 +97,7 @@ renderAgendaPreview();
 renderCredits();
 renderPadok();
 renderCorredor();
-updateSelectedMapCard(FULL_GUIA_DATA[0]);
+updateSelectedMapCard(window.__selectedMapPin);
 updateTopState();
 setTimeout(initInAppMaps, 250);
 

@@ -1,0 +1,12 @@
+<div id="buscar-modal" class="modal modal--buscar hidden-el" onclick="if(event.target===this)closeModal('buscar-modal')">
+  <div class="sheet">
+    <form class="buscador" role="search" onsubmit="enviarBuscador(event)">
+      <div class="buscador__campo">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="buscar-input" type="search" autocomplete="off" enterkeyhint="search" placeholder="Lugar, rubro, calle o evento…" aria-label="Buscar lugares y eventos" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="buscar-sug" oninput="sugerir(this)" onkeydown="teclaBuscador(event)">
+        <button type="button" class="close-btn" onclick="closeModal('buscar-modal')" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div id="buscar-sug" class="sug" role="listbox" aria-label="Sugerencias"></div>
+    </form>
+  </div>
+</div>

@@ -1,16 +1,24 @@
-<!-- Portada -->
+<!-- Portada: la guía de turismo (el mapa, el buscador y la agenda); la guardería va más abajo -->
 <div class="hero">
-  <img src="/img/st-hero.webp" alt="" fetchpriority="high">
+  <img src="/img/st-costa.webp" alt="" fetchpriority="high">
   <div class="hero__copy">
-    <p class="eyebrow">Guardería off-road · Pinamar · La Frontera</p>
-    <h1 class="h1">Intermédanos</h1>
-    <p class="hero__kicker">Del box a la frontera, sin vueltas</p>
-    <p class="hero__lead">Tu cuatri o UTV listo en la puerta con la presión justa, los <span data-count="ALL"></span> lugares de Pinamar en un mapa propio y el contacto directo de cada uno.</p>
+    <p class="eyebrow">Pinamar · Ostende · Valeria · Cariló</p>
+    <h1 class="h1">Explorá Pinamar</h1>
+    <p class="hero__kicker">Paradores, platos y experiencias</p>
+    <p class="hero__lead">Los <span data-count="ALL"></span> lugares de la costa en un mapa propio, con el contacto directo de cada uno: paradores, restaurantes, hoteles, la agenda de eventos y Padok MX.</p>
+    <form class="buscador buscador--portada" role="search" onsubmit="enviarBuscador(event)">
+      <div class="buscador__campo">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="portada-buscar" type="search" autocomplete="off" enterkeyhint="search" placeholder="Parador, hotel, parrilla, helado…" aria-label="Buscar lugares y eventos" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portada-sug" oninput="sugerir(this)" onfocus="sugerir(this, true)" onkeydown="teclaBuscador(event)">
+        <button type="submit" class="btn">buscar</button>
+      </div>
+      <div id="portada-sug" class="sug hidden-el" role="listbox" aria-label="Sugerencias"></div>
+    </form>
     <div class="hero__ctas">
-      <button class="btn lg" onclick="openModal('utv-modal')">programar mi salida <svg class="ic"><use href="#i-arrow"/></svg></button>
-      <button class="pill" onclick="switchTab('mapa')">ver el mapa</button>
+      <button class="btn lg" onclick="switchTab('mapa')"><svg class="ic"><use href="#i-map"/></svg>abrir el mapa</button>
+      <button class="pill" onclick="switchTab('agenda')">agenda de eventos</button>
     </div>
   </div>
-  <div class="hero__side">La Frontera<br>empieza acá</div>
-  <div class="hero__status"><span><b data-count="parador"></b> PARADORES</span><i>·</i><span><b data-count="restaurante"></b> RESTAURANTES</span><i>·</i><span><b id="hero-eventos"></b> EVENTOS POR VENIR</span></div>
+  <div class="hero__side">Cuatro localidades,<br>un solo mapa</div>
+  <div class="hero__status"><span><b data-count="parador"></b> PARADORES</span><i>·</i><span><b data-count="restaurante"></b> RESTAURANTES</span><i>·</i><span><b data-count="alojamiento"></b> ALOJAMIENTOS</span><i>·</i><span><b id="hero-eventos"></b> EVENTOS POR VENIR</span></div>
 </div>

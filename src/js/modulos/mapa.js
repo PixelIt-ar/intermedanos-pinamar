@@ -161,7 +161,7 @@ export function renderMapSideList() {
 export function updateSelectedMapCard(item) {
   const prev = window.__selectedMapPin;
   window.__selectedMapPin = item;
-  const set = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  const set = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt || ''; };
   set('map-selected-badge', item.badge);
   set('map-selected-title', item.name);
   set('map-selected-addr', item.addr + (item.approx ? ' · ubicación aproximada' : ''));
