@@ -28,13 +28,14 @@ const version = (s) => createHash('sha1').update(s).digest('hex').slice(0, 8);
 
 // Ruta, títulos y tipo de schema.org de cada rubro. "nombre" reemplaza al rótulo cuando el rótulo
 // del lugar no dice qué es (en súper o estaciones dice "CENTRO", "24 HORAS"...).
+// Cada rubro se lista por nombre; con "ordenPropio" sigue el orden de FULL_GUIA_DATA (las guarderías, en el que pidieron).
 const RUBROS = {
   parador: { ruta: 'paradores', corto: 'Paradores y balnearios', tipo: 'FoodEstablishment' },
   restaurante: { ruta: 'restaurantes', corto: 'Restaurantes', tipo: 'Restaurant' },
   cafe: { ruta: 'cafes-y-heladerias', corto: 'Cafés y heladerías', tipo: 'CafeOrCoffeeShop' },
   bar: { ruta: 'bares', corto: 'Bares y cervecerías', tipo: 'BarOrPub' },
   alojamiento: { ruta: 'alojamiento', corto: 'Alojamiento', tipo: 'LodgingBusiness', bajada: 'Hoteles, apart hotel, departamentos con servicios, hosterías, hostels y campings' },
-  guarderia: { ruta: 'guarderias-de-cuatriciclos', corto: 'Guarderías de cuatris y UTV', tipo: 'AutomotiveBusiness', nombre: 'Guardería de cuatris y UTV' },
+  guarderia: { ruta: 'guarderias-de-cuatriciclos', corto: 'Guarderías de cuatris y UTV', tipo: 'AutomotiveBusiness', nombre: 'Guardería de cuatris y UTV', ordenPropio: true },
   gomeria: { ruta: 'gomerias-4x4', corto: 'Gomerías 4x4', tipo: 'AutoRepair', nombre: 'Gomería 4x4' },
   supermercado: { ruta: 'supermercados', corto: 'Supermercados', tipo: 'GroceryStore', nombre: 'Supermercado' },
   estacion: { ruta: 'estaciones-de-servicio', corto: 'Estaciones de servicio', tipo: 'GasStation', nombre: 'Estación de servicio' },
@@ -238,7 +239,8 @@ function paginaRubro(cat, del) {
   const titulo = r.corto + ' en ' + ZONA;
   const migas = [['Inicio', '/'], ['Guía', '/guia/'], [r.corto, ruta]];
   const secciones = LOCS.map((loc) => {
-    const g = del.filter((x) => x.localidad === loc).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    const g = del.filter((x) => x.localidad === loc);
+    if (!r.ordenPropio) g.sort((a, b) => a.name.localeCompare(b.name, 'es'));
     if (!g.length) return '';
     return '<section class="pg-seccion" id="' + loc + '"><h2 class="pg-h2">' + esc(r.corto) + ' en ' + LOC_LABEL[loc] + ' (' + g.length + ')</h2>' + listaHtml(g) + '</section>';
   }).join('');
