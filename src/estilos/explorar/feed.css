@@ -26,3 +26,5 @@
 .fd__meta button:last-child { margin-left: auto; font-weight: 700; color: var(--solis-ladrillo); }
 .fd-more { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .fd-more .pill { color: var(--solis-charcoal); }
+/* Rótulo sobre la foto de cada tarjeta */
+.tag { position: absolute; z-index: 1; top: 12px; left: 12px; font: 700 10px var(--font-mono); letter-spacing: 0.14em; padding: 6px 9px; border-radius: 5px; background: rgba(18, 20, 17, 0.8); color: var(--faro); }

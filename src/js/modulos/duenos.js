@@ -2,9 +2,10 @@
 // También la aprobación de pedidos (administración).
 
 import { FULL_GUIA_DATA } from '../datos/lugares.js';
+import { OFERTAS, TIPOS_OFERTA, TIPO_ORDEN, claveOferta, tiposDelRubro } from '../datos/ofertas.js';
 import { enviarFormulario, llamarApi } from '../base/api.js';
 import { closeModal, openModal, quickAction, switchTab } from '../base/ui.js';
-import { coincide, esc, findPlace, icon } from '../base/utils.js';
+import { coincide, esc, findPlace, icon, normal } from '../base/utils.js';
 import { conCuenta, refrescarCuenta, sesion } from './cuenta.js';
 import { cargarFichas } from './fichas.js';
 import { cambiarReserva, cuandoHtml, estadoHtml, waDirecto } from './pedidos.js';
@@ -12,8 +13,10 @@ import { cambiarReserva, cuandoHtml, estadoHtml, waDirecto } from './pedidos.js'
 let lugarElegido = null;   // el que se está reclamando
 let fichaEnEdicion = null; // id del lugar que se edita; null = lugar nuevo
 let mapaDelPin = null, pinDelLugar = null;
-let pedidosAdmin = [];
+let pedidosAdmin = [], ofertasAdmin = [];
 let lugarEnAgenda = '';
+// Qué ofrece el lugar de la ficha abierta: ids del listado y lo que agregó sin guardar todavía ({ tipo, nombre })
+let elegidas = new Set(), nuevasOfertas = [], otrosTipos = false;
 
 // ---------------------------------------------------------------- reclamar
 export function soyDueno(id) {
@@ -70,9 +73,94 @@ export function abrirFicha(id) {
     ['info', 'horario', 'wa', 'tel', 'ig', 'web'].forEach(function (c) { form[c].value = l[c] || ''; });
     form.reservas.checked = !!l.reservas;
   }
+  elegidas = new Set(l ? l.ofrece || [] : []);
+  nuevasOfertas = [];
+  otrosTipos = false;
+  document.getElementById('ofrece-buscar').value = '';
+  pintarOfertas();
   closeModal('titular-modal');
   openModal('lugar-modal');
   mostrarMapaDelPin(l && l.lat ? [l.lat, l.lng] : null);
+}
+
+// ---------------------------------------------------------------- qué ofrece: botones por tipo y agregar lo que falta
+// Sin buscar se ven los tipos del rubro (y lo marcado de los otros); buscando, lo que coincide de todos los tipos.
+export function pintarOfertas() {
+  const box = document.getElementById('ofrece-lista');
+  if (!box) return;
+  const form = document.getElementById('lugar-form');
+  const l = fichaEnEdicion ? sesion.yo.lugares.find(function (x) { return x.id === fichaEnEdicion; }) : null;
+  const propios = tiposDelRubro(l ? l.cat : form.cat.value);
+  const q = document.getElementById('ofrece-buscar').value.trim(), nq = normal(q), palabras = nq.split(/\s+/);
+  const coincideCon = function (nombre) { const n = ' ' + normal(nombre); return palabras.every(function (p) { return n.indexOf(' ' + p) > -1; }); };
+  if (!OFERTAS.length && !nuevasOfertas.length) { box.innerHTML = '<p class="small">No pudimos cargar el listado. Probá de nuevo en un rato.</p>'; return; }
+
+  const grupos = TIPO_ORDEN.slice().sort(function (a, b) { return (propios.indexOf(a) < 0) - (propios.indexOf(b) < 0); }).map(function (tipo) {
+    const delRubro = propios.indexOf(tipo) > -1;
+    const chips = OFERTAS.filter(function (o) {
+      if (o.tipo !== tipo) return false;
+      if (nq) return coincideCon(o.nombre);
+      return delRubro || otrosTipos || elegidas.has(o.id);
+    }).map(function (o) { return chipOferta(o.id, o.nombre, elegidas.has(o.id)); })
+      .concat(nuevasOfertas.map(function (x, i) { return x.tipo === tipo && (!nq || coincideCon(x.nombre)) ? chipOferta('nueva:' + i, x.nombre, true) : ''; }));
+    const html = chips.join('');
+    return html ? '<p class="ofrece__h">' + TIPOS_OFERTA[tipo].label + '</p><div class="chips">' + html + '</div>' : '';
+  }).join('');
+
+  // Escribió algo que no está: se puede agregar eligiendo el tipo
+  const clave = claveOferta(q);
+  const existe = OFERTAS.some(function (o) { return claveOferta(o.nombre) === clave; }) || nuevasOfertas.some(function (x) { return claveOferta(x.nombre) === clave; });
+  const agregar = q.length >= 3 && !existe ? '<div class="ofrece__nueva"><span>Agregar «' + esc(q) + '» en</span><select id="ofrece-tipo" aria-label="Tipo">' +
+    TIPO_ORDEN.map(function (t) { return '<option value="' + t + '"' + (t === propios[0] ? ' selected' : '') + '>' + TIPOS_OFERTA[t].label + '</option>'; }).join('') +
+    '</select><button type="button" class="pill sm" data-act="oferta-agregar">' + icon('plus') + 'agregar</button></div>' : '';
+  const vacio = nq && !grupos ? '<p class="small">No está en el listado.</p>' : '';
+  const masTipos = !nq && !otrosTipos && propios.length < TIPO_ORDEN.length ? '<button type="button" class="link" data-act="oferta-tipos">ver otros tipos ' + icon('down') + '</button>' : '';
+  box.innerHTML = grupos + vacio + agregar + masTipos;
+  contarOfertas();
+}
+
+function chipOferta(id, nombre, si) {
+  return '<button type="button" class="chip' + (si ? ' is-active' : '') + '" aria-pressed="' + si + '" data-act="oferta" data-id="' + id + '">' + esc(nombre) + '</button>';
+}
+
+function contarOfertas() {
+  const n = elegidas.size + nuevasOfertas.length, el = document.getElementById('ofrece-cuenta');
+  if (el) el.textContent = n ? n + (n === 1 ? ' marcada' : ' marcadas') : '';
+}
+
+export function alternarOferta(boton) {
+  const id = boton.getAttribute('data-id');
+  if (id.indexOf('nueva:') === 0) { nuevasOfertas.splice(Number(id.slice(6)), 1); pintarOfertas(); return; }
+  const n = Number(id), si = !elegidas.has(n);
+  if (si) elegidas.add(n); else elegidas.delete(n);
+  boton.classList.toggle('is-active', si);
+  boton.setAttribute('aria-pressed', String(si));
+  contarOfertas();
+}
+
+export function agregarOferta() {
+  const campo = document.getElementById('ofrece-buscar'), tipo = document.getElementById('ofrece-tipo');
+  const nombre = campo.value.trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (nombre.length < 3 || !tipo) return;
+  nuevasOfertas.push({ tipo: tipo.value, nombre: nombre[0].toUpperCase() + nombre.slice(1) });
+  campo.value = '';
+  pintarOfertas();
+  campo.focus();
+}
+
+export function verOtrosTipos() { otrosTipos = true; pintarOfertas(); }
+
+// Enter en el campo no manda la ficha: marca lo que coincide justo o agrega lo escrito
+export function teclaOferta(e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const campo = e.target, clave = claveOferta(campo.value);
+  const o = OFERTAS.find(function (x) { return claveOferta(x.nombre) === clave; });
+  if (o) {
+    elegidas.add(o.id);
+    campo.value = '';
+    pintarOfertas();
+  } else if (document.getElementById('ofrece-tipo')) agregarOferta();
 }
 
 // Mapa chico para marcar el lugar: se toca o se arrastra el pin. Sin tocarlo, no se manda ubicación.
@@ -102,6 +190,8 @@ function marcarPin(punto, cambio) {
 
 export function enviarFicha(ev) {
   enviarFormulario(ev, async function (campos) {
+    campos.ofrece = Array.from(elegidas);
+    campos.nuevas = nuevasOfertas.slice();
     if (fichaEnEdicion) await llamarApi('PUT', '/lugares/' + fichaEnEdicion, campos);
     else await llamarApi('POST', '/lugares', campos);
     closeModal('lugar-modal');
@@ -161,7 +251,11 @@ export async function responderPedido(boton) {
 
 // ---------------------------------------------------------------- administración
 export async function cargarPedidosAdmin() {
-  try { pedidosAdmin = (await llamarApi('GET', '/admin/pedidos')).pedidos; } catch (e) { pedidosAdmin = []; }
+  try {
+    const r = await llamarApi('GET', '/admin/pedidos');
+    pedidosAdmin = r.pedidos;
+    ofertasAdmin = r.ofertas || [];
+  } catch (e) { pedidosAdmin = []; ofertasAdmin = []; }
   const box = document.getElementById('cuenta-admin');
   if (box) box.innerHTML = adminHtml();
 }
@@ -178,7 +272,22 @@ export function adminHtml() {
         (num ? '<a class="pill sm" target="_blank" rel="noopener" href="' + esc(waDirecto(num, mensaje)) + '">' + icon('wa') + 'pedir el código</a>' : insta ? '<a class="pill sm" target="_blank" rel="noopener" href="https://www.instagram.com/' + esc(insta) + '/">' + icon('ig') + 'instagram</a>' : '') +
         (fijoTel ? '<a class="pill sm" href="tel:+54' + esc(fijoTel) + '">' + icon('phone') + 'llamar</a>' : '') +
         '<button class="btn" data-act="admin-aprobar" data-id="' + p.id + '">aprobar</button><button class="pill sm" data-act="admin-rechazar" data-id="' + p.id + '">rechazar</button></div></article>';
-  }).join('') || '<p class="small">No hay pedidos sin resolver.</p>');
+  }).join('') || '<p class="small">No hay pedidos sin resolver.</p>') + ofertasAdminHtml();
+}
+
+// Lo que sumaron los titulares al listado de "qué ofrecés": se revisa y, si no corresponde, se borra
+function ofertasAdminHtml() {
+  return '<div class="cta-h admin-of"><h2 class="h3 sm">Agregado por los lugares</h2><span class="estado">' + ofertasAdmin.length + '</span></div>' + (ofertasAdmin.map(function (o) {
+    return '<article class="rv"><div><b>' + esc(o.nombre) + '</b><span>' + esc((TIPOS_OFERTA[o.tipo] || {}).label || o.tipo) + ' · ' + (o.n === 1 ? 'lo usa 1 lugar' : 'lo usan ' + o.n + ' lugares') + (o.quien ? ' · lo sumó ' + esc(o.quien) : '') + '</span></div>' +
+      '<div class="rv__acts"><button class="pill sm" data-act="admin-oferta-borrar" data-id="' + o.id + '">borrar</button></div></article>';
+  }).join('') || '<p class="small">Los lugares todavía no sumaron nada al listado.</p>');
+}
+
+export async function borrarOfertaAdmin(boton) {
+  if (!boton.dataset.seguro) { boton.dataset.seguro = '1'; boton.textContent = '¿seguro? tocá de nuevo'; return; }
+  boton.disabled = true;
+  try { await llamarApi('DELETE', '/admin/ofertas/' + boton.getAttribute('data-id')); quickAction('Lo sacamos del listado y de las fichas'); } catch (e) { quickAction(e.message); }
+  await Promise.all([cargarPedidosAdmin(), cargarFichas()]);
 }
 
 export async function resolverPedido(id, aprobar) {

@@ -6,7 +6,6 @@
 .pin:hover { transform: scale(1.18); }
 .pin.sel { width: 30px; height: 30px; background: var(--solis-terracotta); border: 2px solid #101311; box-shadow: 0 0 0 9px rgba(224, 122, 95, 0.25); }
 .pin.sel::after { width: 10px; height: 10px; background: #101311; }
-.pin-sos { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--solis-sos); color: #FFFFFF; font: 700 11px var(--font-mono); box-shadow: 0 0 0 8px rgba(200, 50, 58, 0.28); }
 .pin-alert { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--solis-arena); color: #101311; font: 700 15px var(--font-mono); box-shadow: 0 0 0 6px rgba(220, 201, 173, 0.25); }
 .clu { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #1B1F1B; border: 1.5px solid #E6D5B8; color: #F2EFE8; font: 700 12.5px var(--font-mono); box-shadow: 0 0 0 6px rgba(230, 213, 184, 0.1); }
 .corridor-glow { filter: drop-shadow(0 0 6px rgba(123, 196, 138, 0.9)); }

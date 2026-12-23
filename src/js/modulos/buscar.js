@@ -1,17 +1,21 @@
 // Buscador: el campo de la portada y el de la lupa de la barra (buscar-modal). Mientras se escribe
-// muestra rubros, lugares y eventos; Enter sin elegir nada lleva a la Guía con lo escrito.
+// muestra rubros, lo que ofrecen los lugares (platos, alquileres, servicios), lugares y eventos;
+// Enter sin elegir nada lleva a la Guía con lo escrito.
 
 import { AGENDA_EVENTS } from '../datos/agenda.js';
 import { FULL_GUIA_DATA } from '../datos/lugares.js';
+import { OFERTAS, TIPOS_OFERTA, ofertaPorId } from '../datos/ofertas.js';
 import { CATS, CAT_ORDER, LOC_LABEL } from '../datos/rubros.js';
 import { closeModal, openModal } from '../base/ui.js';
 import { catOf, coincide, countCat, esc, icon, normal } from '../base/utils.js';
 import { diaIso } from './agenda.js';
+import { soyDueno } from './duenos.js';
 import { jumpSearchFromHero, openGuiaWithCat, setGuiaCategory } from './guia.js';
 import { focusPinInsideOurWeb } from './mapa.js';
 
 const MAX_LUGARES = 6;
 const MAX_EVENTOS = 3;
+const MAX_OFERTAS = 4;
 // Otras palabras con las que se busca cada rubro ("hotel" lleva a Alojamiento)
 const ALIAS = {
   alojamiento: 'hotel hoteles hostel hosteria apart cabanas camping dormir',
@@ -53,6 +57,16 @@ function rubrosPara(nq) {
   });
 }
 
+// Cada palabra escrita tiene que ser el comienzo de una palabra del nombre ("pizza pepp" → Pizza de pepperoni)
+function ofertasPara(nq) {
+  if (nq.length < 3) return [];
+  const palabras = nq.split(/\s+/);
+  return OFERTAS.filter(function (o) {
+    const n = ' ' + normal(o.nombre);
+    return palabras.every(function (p) { return n.indexOf(' ' + p) > -1; });
+  });
+}
+
 function eventosPara(nq) {
   const hoy = diaIso();
   const palabras = nq.split(/\s+/);
@@ -84,6 +98,13 @@ function filaLugar(item) {
     (item.lat ? '<em>' + icon('pin') + '</em>' : '') + '</button>';
 }
 
+function filaOferta(o) {
+  const t = TIPOS_OFERTA[o.tipo] || TIPOS_OFERTA.servicio;
+  return '<button type="button" class="sug__fila" role="option" data-act="sug-oferta" data-id="' + o.id + '">' +
+    '<span class="sug__ic" style="--c:' + t.color + '">' + icon(t.icon) + '</span>' +
+    '<span><b>' + esc(o.nombre) + '</b><span>' + (o.n === 1 ? 'Lo ofrece 1 lugar' : 'Lo ofrecen ' + o.n + ' lugares') + '</span></span><em>' + o.n + '</em></button>';
+}
+
 function filaEvento(ev) {
   return '<a class="sug__fila" role="option" href="' + esc(ev.url) + '" target="_blank" rel="noopener" data-act="sug-cerrar">' +
     '<span class="sug__ic sug__fecha">' + esc(fechaCorta(ev.date)) + '</span>' +
@@ -97,12 +118,18 @@ function sugerenciasHtml(q) {
   const nq = normal(q);
   if (!nq) return seccion('Rubros', CAT_ORDER.slice(0, 7).map(filaRubro).join(''));
   const rubros = rubrosPara(nq);
+  const ofertas = ofertasPara(nq);
+  const conLugares = ofertas.filter(function (o) { return o.n > 0; }).sort(function (a, b) { return b.n - a.n; });
   const lugares = lugaresPara(q);
   const eventos = eventosPara(nq);
   let h = '';
   if (rubros.length) h += seccion('Rubros', rubros.map(filaRubro).join(''));
+  if (conLugares.length) h += seccion('Qué ofrecen', conLugares.slice(0, MAX_OFERTAS).map(filaOferta).join(''));
   if (lugares.length) h += seccion('Lugares', lugares.slice(0, MAX_LUGARES).map(filaLugar).join(''));
   if (eventos.length) h += seccion('Agenda', eventos.slice(0, MAX_EVENTOS).map(filaEvento).join(''));
+  // Algo del listado que todavía nadie cargó (los lugares lo suman desde su ficha)
+  const sinCargar = !conLugares.length && !lugares.length && ofertas[0];
+  if (sinCargar) h += '<p class="sug__vacio">Todavía ningún lugar cargó «' + esc(sinCargar.nombre) + '». Si tu lugar lo ofrece, <button type="button" class="link" data-act="sug-dueno">sumalo a tu ficha</button>.</p>';
   if (!h) h = '<p class="sug__vacio">No encontramos «' + esc(q) + '». Probá con otra palabra o con el nombre del lugar.</p>';
   if (lugares.length > MAX_LUGARES) h += '<button type="button" class="sug__todo" role="option" data-act="sug-guia">Ver los ' + lugares.length + ' lugares en la guía ' + icon('arrow') + '</button>';
   return h;
@@ -210,4 +237,6 @@ export function elegirSugerencia(tipo, id) {
   if (tipo === 'sug-lugar') focusPinInsideOurWeb(id, true);
   else if (tipo === 'sug-rubro') { if (guia) guia.value = ''; openGuiaWithCat(id); }
   else if (tipo === 'sug-guia') { setGuiaCategory('ALL'); jumpSearchFromHero(q, true); }
+  else if (tipo === 'sug-oferta') { const o = ofertaPorId(Number(id)); setGuiaCategory('ALL'); jumpSearchFromHero(o ? o.nombre : q, true); }
+  else if (tipo === 'sug-dueno') soyDueno('');
 }

@@ -8,19 +8,17 @@
       <p class="map-list-h">Tocá un lugar para enfocarlo</p>
       <div class="map-list" id="map-side-list"></div>
       <div class="map-sel">
-        <span class="eyebrow" id="map-selected-badge">GUARDERÍA · SEDE CORVINA</span>
-        <strong id="map-selected-title">Guardería Intermédanos</strong>
-        <span class="addr" id="map-selected-addr">CORVINA 2047, PINAMAR</span>
+        <span class="eyebrow" id="map-selected-badge"></span>
+        <strong id="map-selected-title">Elegí un lugar en el mapa</strong>
+        <span class="addr" id="map-selected-addr"></span>
         <p id="map-selected-sub"></p>
         <div class="map-sel__btns" id="map-selected-contacto"></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill sm" onclick="openModal('report-modal')"><svg class="ic"><use href="#i-siren"/></svg>reportar alerta</button><button class="pill sm" onclick="openModal('qr-modal')"><svg class="ic"><use href="#i-qr"/></svg>mi pase QR</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill sm" onclick="openModal('report-modal')"><svg class="ic"><use href="#i-siren"/></svg>reportar alerta</button></div>
     </aside>
     <div class="map-wrap">
       <div id="main-leaflet-map"></div>
       <div class="map-ctl tr"><button class="glass-btn" id="toggle-tile-btn" onclick="toggleGoogleMapTileLayer()"><svg class="ic"><use href="#i-layers"/></svg><span>ver satélite</span></button></div>
-      <div class="map-ctl bl"><span class="hidden-el" data-corredor><i class="corr-line"></i>CORREDOR SEGURO HABILITADO</span><span><i class="clu" style="width:22px;height:22px;font-size:10px">12</i>GRUPO DE LUGARES · TOCÁ PARA ABRIR</span></div>
-      <div class="map-ctl br"><button class="btn sos" onclick="openModal('sos-modal')"><svg class="ic"><use href="#i-siren"/></svg>SOS</button></div>
-    </div>
+      <div class="map-ctl bl"><span class="hidden-el" data-corredor><i class="corr-line"></i>CORREDOR SEGURO HABILITADO</span><span><i class="clu" style="width:22px;height:22px;font-size:10px">12</i>GRUPO DE LUGARES · TOCÁ PARA ABRIR</span></div>    </div>
   </div>
 </section>

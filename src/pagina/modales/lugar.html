@@ -5,11 +5,17 @@
       <div class="fields">
         <div class="field" data-solo-nuevo><label for="lugar-name">Nombre</label><input id="lugar-name" name="name" type="text" maxlength="80"></div>
         <div class="two" data-solo-nuevo>
-          <div class="field"><label for="lugar-cat">Rubro</label><select id="lugar-cat" name="cat"><option value="alojamiento">Alojamiento</option><option value="parador">Parador o balneario</option><option value="restaurante">Restaurante</option><option value="cafe">Café o heladería</option><option value="bar">Bar</option><option value="actividad">Actividad o excursión</option><option value="guarderia">Guardería</option><option value="gomeria">Gomería</option><option value="supermercado">Súper o almacén</option><option value="estacion">Estación de servicio</option><option value="cultura">Espacio cultural</option><option value="servicio">Otro servicio</option></select></div>
+          <div class="field"><label for="lugar-cat">Rubro</label><select id="lugar-cat" name="cat" onchange="pintarOfertas()"><option value="alojamiento">Alojamiento</option><option value="parador">Parador o balneario</option><option value="restaurante">Restaurante</option><option value="cafe">Café o heladería</option><option value="bar">Bar</option><option value="actividad">Actividad o excursión</option><option value="guarderia">Guardería</option><option value="gomeria">Gomería</option><option value="supermercado">Súper o almacén</option><option value="estacion">Estación de servicio</option><option value="cultura">Espacio cultural</option><option value="servicio">Otro servicio</option></select></div>
           <div class="field"><label for="lugar-loc">Localidad</label><select id="lugar-loc" name="localidad"><option value="pinamar">Pinamar</option><option value="ostende">Ostende</option><option value="valeria">Valeria del Mar</option><option value="carilo">Cariló</option></select></div>
         </div>
         <div class="field" data-solo-nuevo><label for="lugar-addr">Dirección</label><input id="lugar-addr" name="addr" type="text" maxlength="120" placeholder="Av. Bunge 1234"></div>
         <div class="field"><label for="lugar-info">Descripción</label><textarea id="lugar-info" name="info" maxlength="300" rows="3" placeholder="Qué ofrecen, en una o dos frases"></textarea></div>
+        <div class="field ofrece">
+          <label for="ofrece-buscar">Qué ofrecés <span id="ofrece-cuenta"></span></label>
+          <p class="small">Marcá platos, tipo de cocina, alquileres, actividades y servicios: así te encuentra quien busca «ceviche» o «tabla de sandboard». Si algo no está, escribilo y agregalo.</p>
+          <input id="ofrece-buscar" class="input" type="text" maxlength="40" autocomplete="off" placeholder="Buscá o agregá: ostras, pileta, kayak…" oninput="pintarOfertas()" onkeydown="teclaOferta(event)">
+          <div id="ofrece-lista" class="ofrece__lista"></div>
+        </div>
         <div class="field"><label for="lugar-horario">Horarios</label><input id="lugar-horario" name="horario" type="text" maxlength="120" placeholder="Todos los días de 9 a 20"></div>
         <div class="two">
           <div class="field"><label for="lugar-wa">WhatsApp</label><input id="lugar-wa" name="wa" type="tel" maxlength="30"></div>

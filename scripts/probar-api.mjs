@@ -67,6 +67,24 @@ r = await hotel.x('PUT', '/lugares/' + L, { info: 'Frente al mar', wa: '+54 9 22
 r = await otro.x('PUT', '/lugares/' + L, { info: 'hackeado' }); ok('editar un lugar ajeno', r.s === 403, r);
 r = await nadie.x('GET', '/lugares'); let f = r.lugares.find((x) => x.id === L); ok('la ficha pública cambió', f && f.info === 'Frente al mar' && f.wa === '2254481234' && f.ig === 'mi.hotel' && f.web === 'https://mihotel.com.ar/' && f.reservas && r.verificados.includes(L), f); ok('lo público no trae datos de personas', !/@ejemplo|"tel":"1155554444"|codigo/.test(JSON.stringify(r)));
 
+// Qué ofrece
+const de = (lista, nombre) => lista.find((o) => o.nombre === nombre);
+const PILETA = de(r.ofertas, 'Pileta')?.id, OSTRAS = de(r.ofertas, 'Ostras')?.id, COCHERA = 'Cochera techada ' + n;
+ok('listado inicial de ofertas', PILETA && OSTRAS && r.ofertas.length >= 80, r.ofertas?.length);
+r = await hotel.x('PUT', '/lugares/' + L, { ofrece: [PILETA], nuevas: [{ tipo: 'inventado', nombre: 'Algo' }] }); ok('oferta de un tipo inventado', r.s === 400, r);
+r = await hotel.x('PUT', '/lugares/' + L, { ofrece: [], nuevas: [{ tipo: 'plato', nombre: 'ab' }] }); ok('oferta muy corta', r.s === 400, r);
+r = await hotel.x('PUT', '/lugares/' + L, { ofrece: [], nuevas: [{ tipo: 'plato', nombre: 'www.spam.com' }] }); ok('oferta con un link', r.s === 400, r);
+r = await hotel.x('PUT', '/lugares/' + L, { ofrece: Array.from({ length: 41 }, (_, i) => i + 1) }); ok('demasiadas ofertas', r.s === 400, r);
+r = await otro.x('PUT', '/lugares/' + L, { ofrece: [PILETA] }); ok('ofertas en un lugar ajeno', r.s === 403, r);
+r = await hotel.x('PUT', '/lugares/' + L, { info: 'Frente al mar', reservas: true, ofrece: [PILETA, PILETA, 'x'], nuevas: [{ tipo: 'servicio', nombre: COCHERA }, { tipo: 'plato', nombre: 'ostra' }] }); ok('marcar y agregar ofertas', r.s === 200, r);
+r = await nadie.x('GET', '/lugares'); f = r.lugares.find((x) => x.id === L); let cochera = de(r.ofertas, COCHERA);
+ok('la oferta nueva se ve', cochera && cochera.tipo === 'servicio' && cochera.n === 1, cochera);
+ok('lo que ofrece el lugar', f.ofrece.length === 3 && f.ofrece.includes(PILETA) && f.ofrece.includes(OSTRAS) && f.ofrece.includes(cochera?.id), f.ofrece);
+ok('"ostra" no se repite con "Ostras"', !de(r.ofertas, 'Ostra'));
+r = await hotel.x('PUT', '/lugares/' + L, { info: 'Frente al mar', reservas: true }); r = await nadie.x('GET', '/lugares');
+ok('editar sin la sección no borra las ofertas', r.lugares.find((x) => x.id === L).ofrece.length === 3);
+r = await hotel.x('GET', '/yo'); ok('el dueño ve lo que marcó', r.yo.lugares[0].ofrece?.length === 3, r.yo.lugares[0].ofrece);
+
 // Reservas
 const pide = (x) => ana.x('POST', '/reservas', { lugar: L, desde: dias(5), hasta: dias(7), personas: 2, nombre: 'Ana', tel: '2254481234', ...x });
 r = await nadie.x('POST', '/reservas', {}); ok('reservar sin cuenta', r.s === 401, r);
@@ -90,10 +108,18 @@ r = await ana.x('PATCH', '/reservas/' + id, { estado: 'cancelada' }); ok('cancel
 r = await otro.x('POST', '/lugares', { name: 'Parrilla Nueva', cat: 'inventado', localidad: 'pinamar', addr: 'Bunge 1', cargo: 'Dueño', telContacto: '2254481234' }); ok('rubro inventado', r.s === 400, r);
 r = await otro.x('POST', '/lugares', { name: 'Parrilla Nueva', cat: 'restaurante', localidad: 'constructor', addr: 'Bunge 1234', cargo: 'Dueño', telContacto: '2254481234' }); ok('localidad inventada', r.s === 400, r);
 r = await otro.x('POST', '/lugares', { name: 'Parrilla Nueva', cat: 'restaurante', localidad: 'pinamar', addr: 'Bunge 1234', cargo: 'Dueño', telContacto: '2254481234' }); ok('sin contacto', r.s === 400, r);
-r = await otro.x('POST', '/lugares', { name: 'Parrilla Nueva', cat: 'restaurante', localidad: 'pinamar', addr: 'Bunge 1234', cargo: 'Dueño', telContacto: '2254481234', wa: '2254481234' }); ok('agregar lugar', r.s === 201 && /^n\d+$/.test(r.id), r); const N = r.id;
-r = await nadie.x('GET', '/lugares'); ok('no se publica sin aprobar', !r.lugares.some((x) => x.id === N));
+const SECRETO = 'Plato secreto ' + n;
+r = await otro.x('POST', '/lugares', { name: 'Parrilla Nueva', cat: 'restaurante', localidad: 'pinamar', addr: 'Bunge 1234', cargo: 'Dueño', telContacto: '2254481234', wa: '2254481234', ofrece: [OSTRAS], nuevas: [{ tipo: 'plato', nombre: SECRETO }] }); ok('agregar lugar', r.s === 201 && /^n\d+$/.test(r.id), r); const N = r.id;
+r = await nadie.x('GET', '/lugares'); ok('no se publica sin aprobar', !r.lugares.some((x) => x.id === N)); ok('sus ofertas nuevas tampoco', !de(r.ofertas, SECRETO));
 r = await admin.x('GET', '/admin/pedidos'); p = r.pedidos.find((x) => x.lugar.id === N); ok('pedido del nuevo', p && !p.oficial, p);
-await admin.x('POST', '/admin/pedidos/' + p.id, { aprobar: true }); r = await nadie.x('GET', '/lugares'); ok('aprobado se publica', r.lugares.some((x) => x.id === N && x.nuevo && x.addr === 'Bunge 1234, Pinamar'));
+await admin.x('POST', '/admin/pedidos/' + p.id, { aprobar: true }); r = await nadie.x('GET', '/lugares'); ok('aprobado se publica', r.lugares.some((x) => x.id === N && x.nuevo && x.addr === 'Bunge 1234, Pinamar' && x.ofrece.length === 2)); ok('y se ven sus ofertas', de(r.ofertas, SECRETO)?.n === 1);
+
+// Administración de las ofertas que agregaron los lugares
+r = await admin.x('GET', '/admin/pedidos'); cochera = r.ofertas?.find((o) => o.nombre === COCHERA); ok('la administración ve lo agregado', cochera && cochera.quien === 'Hotel' && cochera.n === 1 && !r.ofertas.some((o) => o.nombre === 'Pileta'), r.ofertas?.slice(0, 3));
+r = await hotel.x('DELETE', '/admin/ofertas/' + cochera.id); ok('un dueño no borra del listado', r.s === 404, r);
+r = await admin.x('DELETE', '/admin/ofertas/' + cochera.id); ok('borrar una oferta', r.s === 200, r);
+r = await admin.x('DELETE', '/admin/ofertas/' + cochera.id); ok('borrarla dos veces', r.s === 404, r);
+r = await nadie.x('GET', '/lugares'); ok('se va del listado y de la ficha', !de(r.ofertas, COCHERA) && r.lugares.find((x) => x.id === L).ofrece.length === 2);
 
 // Borrar la cuenta y límites
 await pide({}); r = await ana.x('DELETE', '/yo', { clave: 'otra' }); ok('borrar con clave incorrecta', r.s === 403, r);

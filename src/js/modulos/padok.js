@@ -39,7 +39,7 @@ function conectarLinks() {
 
 export function renderPadok() {
   const e = PADOK_EDV;
-  texto('pk-edv-meta', rango(e.desde, e.hasta) + ' · ' + e.sede.toUpperCase() + ' · A ' + e.distanciaKm + ' KM DE LA GUARDERÍA');
+  texto('pk-edv-meta', rango(e.desde, e.hasta) + ' · ' + e.sede.toUpperCase() + ' · A ' + e.distanciaKm + ' KM DE PINAMAR');
 
   const hoy = new Date();
   hoy.setHours(0, 0, 0, 0);

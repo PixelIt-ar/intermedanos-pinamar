@@ -1,6 +1,7 @@
 // Lugares: lo que cambiaron sus titulares, los nuevos, los pedidos de titularidad y su aprobación.
 
 import { FULL_GUIA_DATA } from '../js/datos/lugares.js';
+import { agregadas, armarPublicas, consultasPublicas, guardarOfertas, ofreceDe } from './ofertas.js';
 import { ahora, anotar, fail, fono, instagram, json, limite, parse, txt, webUrl } from './util.js';
 
 const RUBROS = ['parador', 'restaurante', 'cafe', 'bar', 'alojamiento', 'guarderia', 'gomeria', 'supermercado', 'estacion', 'actividad', 'cultura', 'servicio'];
@@ -18,16 +19,18 @@ export async function esTitular(db, usuario, lugar) {
   return !!(await db.prepare("SELECT 1 FROM titulares WHERE usuario = ? AND lugar = ? AND estado = 'aprobado'").bind(usuario, lugar).first());
 }
 
-// Para todos: lo que la página suma a su listado
+// Para todos: lo que la página suma a su listado, con qué ofrece cada lugar y el listado de ofertas
 export async function publicos(db) {
-  const [l, t] = await db.batch([
+  const [l, t, lista, marcas] = await db.batch([
     db.prepare("SELECT id, datos, nuevo, reservas FROM lugares WHERE estado = 'publicado'"),
     db.prepare("SELECT DISTINCT lugar FROM titulares WHERE estado = 'aprobado'"),
+    ...consultasPublicas(db),
   ]);
-  return json({
-    lugares: l.results.map((x) => ({ ...parse(x.datos, {}), id: x.id, nuevo: !!x.nuevo, reservas: !!x.reservas })),
-    verificados: t.results.map((x) => x.lugar),
-  });
+  const { ofertas, porLugar } = armarPublicas(lista, marcas);
+  const lugares = l.results.map((x) => ({ ...parse(x.datos, {}), id: x.id, nuevo: !!x.nuevo, reservas: !!x.reservas, ofrece: porLugar[x.id] || [] }));
+  // Un lugar de la guía que solo marcó ofertas
+  for (const id of Object.keys(porLugar)) if (!lugares.some((x) => x.id === id) && fijo(id)) lugares.push({ id, ofrece: porLugar[id] });
+  return json({ lugares, verificados: t.results.map((x) => x.lugar), ofertas });
 }
 
 function editable(b) {
@@ -75,8 +78,9 @@ export async function crear(db, u, b) {
   const max = await db.prepare('SELECT COALESCE(MAX(CAST(SUBSTR(id, 2) AS INTEGER)), 0) n FROM lugares WHERE nuevo = 1').first();
   const id = 'n' + (max.n + 1);
   const q = pedirTitularidad(db, u, id, b);
+  const ofertas = await guardarOfertas(db, u, id, b);
   await anotar(db, 'titular:' + u.id);
-  await db.batch([db.prepare("INSERT INTO lugares (id, nuevo, estado, datos, actualizado) VALUES (?, 1, 'pendiente', ?, ?)").bind(id, JSON.stringify(d), ahora()), q]);
+  await db.batch([db.prepare("INSERT INTO lugares (id, nuevo, estado, datos, actualizado) VALUES (?, 1, 'pendiente', ?, ?)").bind(id, JSON.stringify(d), ahora()), q, ...ofertas]);
   return json({ ok: true, id }, 201);
 }
 
@@ -84,8 +88,12 @@ export async function editar(db, u, id, b) {
   if (!(await esTitular(db, u.id, id))) fail('No administrás este lugar.', 403);
   const f = await db.prepare('SELECT datos FROM lugares WHERE id = ?').bind(id).first();
   const datos = JSON.stringify({ ...(f ? parse(f.datos, {}) : {}), ...editable(b) });
-  await db.prepare("INSERT INTO lugares (id, estado, datos, reservas, actualizado) VALUES (?1, 'publicado', ?2, ?3, ?4) ON CONFLICT(id) DO UPDATE SET datos = ?2, reservas = ?3, actualizado = ?4")
-    .bind(id, datos, b.reservas === true ? 1 : 0, ahora()).run();
+  const ofertas = await guardarOfertas(db, u, id, b);
+  await db.batch([
+    db.prepare("INSERT INTO lugares (id, estado, datos, reservas, actualizado) VALUES (?1, 'publicado', ?2, ?3, ?4) ON CONFLICT(id) DO UPDATE SET datos = ?2, reservas = ?3, actualizado = ?4")
+      .bind(id, datos, b.reservas === true ? 1 : 0, ahora()),
+    ...ofertas,
+  ]);
   return json({ ok: true });
 }
 
@@ -93,7 +101,7 @@ export async function misLugares(db, u) {
   const t = await db.prepare('SELECT lugar, estado, codigo FROM titulares WHERE usuario = ? ORDER BY creado').bind(u.id).all();
   return Promise.all(t.results.map(async (x) => {
     const p = x.estado === 'aprobado' ? await db.prepare("SELECT COUNT(*) n FROM reservas WHERE lugar = ? AND estado = 'pendiente'").bind(x.lugar).first() : { n: 0 };
-    return { ...(await lugarDe(db, x.lugar)), titular: x.estado, codigo: x.estado === 'pendiente' ? x.codigo : '', pendientes: p.n };
+    return { ...(await lugarDe(db, x.lugar)), titular: x.estado, codigo: x.estado === 'pendiente' ? x.codigo : '', pendientes: p.n, ofrece: await ofreceDe(db, x.lugar) };
   }));
 }
 
@@ -107,6 +115,7 @@ export async function pendientes(db) {
       oficial: fijo(x.lugar) || null, // el contacto publicado en la guía, no el que escribió quien pide
       conTitular: !!(await db.prepare("SELECT 1 FROM titulares WHERE lugar = ? AND estado = 'aprobado'").bind(x.lugar).first()),
     }))),
+    ofertas: await agregadas(db), // lo que sumaron los titulares al listado, para revisarlo
   });
 }
 export async function resolver(db, id, b) {

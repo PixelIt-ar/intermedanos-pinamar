@@ -7,7 +7,6 @@ import { contactoLink, contactosDe } from './contacto.js';
 import { focusPinInsideOurWeb } from './mapa.js';
 import { guardarMiDia } from './mi-dia.js';
 import { padokUrl } from './padok.js';
-import { bookTravesia } from './reservas.js';
 
 function feedCard(item) {
   // Las novedades de Padok llevan a padok.pixelit.ar en otra pestaña y no tienen pin ni "+ mi día"
@@ -59,8 +58,7 @@ export function toggleCardSaved(id) {
 }
 
 export function bookFeedItem(item) {
-  if (item.action === 'trav') bookTravesia(item.author);
-  else focusPinInsideOurWeb(item.pinId, true);
+  focusPinInsideOurWeb(item.pinId, true);
 }
 
 export function createNewUserGastroPost() {

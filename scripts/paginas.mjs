@@ -101,6 +101,9 @@ async function conFichas(lugares) {
     Object.assign(item, x);
   }
   for (const x of lugares) x.verificado = (r.verificados || []).includes(x.id);
+  // Qué ofrece cada uno (lo cargó el lugar), con su tipo: plato, cocina, alquiler, actividad o servicio
+  const ofertas = Object.fromEntries((r.ofertas || []).map((o) => [o.id, o]));
+  for (const x of lugares) x.ofertas = (x.ofrece || []).map((id) => ofertas[id]).filter(Boolean);
   return lugares;
 }
 
@@ -186,7 +189,10 @@ function paginaLugar(x, lugares, foto) {
   const r = RUBROS[x.cat] || RUBROS.servicio, loc = LOC_LABEL[x.localidad], tipo = tipoDe(x);
   const url = BASE + x.ruta, c = contactos(x);
   const canales = c.map((k) => k.t === 'Llamar' ? 'teléfono' : k.t).join(', ');
-  const descripcion = recortar(x.name + ': ' + tipo.toLowerCase() + ' en ' + loc + '. ' + (x.info ? x.info + ' ' : '') + (x.addr ? x.addr + '. ' : '') +
+  const ofertas = x.ofertas || [], deTipo = (t) => ofertas.filter((o) => o.tipo === t).map((o) => o.nombre);
+  const destacadas = ['plato', 'alquiler', 'actividad'].flatMap(deTipo).slice(0, 5); // "Ofrece ceviche, kayak..." (la cocina y los servicios no se leen bien ahí)
+  const descripcion = recortar(x.name + ': ' + tipo.toLowerCase() + ' en ' + loc + '. ' + (x.info ? x.info + ' ' : '') +
+    (destacadas.length ? 'Ofrece ' + destacadas.map((s) => s.toLowerCase()).join(', ') + '. ' : '') + (x.addr ? x.addr + '. ' : '') +
     (canales ? 'Contacto directo: ' + canales + '.' : ''), 158);
   const acciones = c.map((k, i) => '<a class="' + (i ? 'pg-pill' : 'pg-btn') + '" href="' + esc(k.href) + '"' + (k.mismo ? '' : ' target="_blank" rel="noopener"') + '>' + ic(k.i) + esc(k.t) + '</a>');
   if (x.lat != null) acciones.push('<a class="pg-pill" href="/#lugar/' + esc(x.id) + '">' + ic('pin') + 'Ver en el mapa</a>');
@@ -195,6 +201,7 @@ function paginaLugar(x, lugares, foto) {
   const datos = [];
   if (x.addr) datos.push(['Dirección', esc(x.addr) + (x.approx ? ' <small>(ubicación aproximada)</small>' : '') + (x.lat == null ? ' <small>(sin pin en el mapa)</small>' : '')]);
   if (x.horario) datos.push(['Horario', esc(x.horario)]);
+  if (ofertas.length) datos.push(['Ofrece', esc(ofertas.map((o) => o.nombre).join(', '))]);
   if (numOk(x.wa)) datos.push(['WhatsApp', esc(telLindo(x.wa))]);
   if (numOk(x.tel)) datos.push(['Teléfono', '<a href="tel:+54' + esc(x.tel) + '">' + esc(telLindo(x.tel)) + '</a>']);
   if (igOk(x.ig)) datos.push(['Instagram', '<a href="https://www.instagram.com/' + esc(x.ig) + '/" target="_blank" rel="noopener">@' + esc(x.ig) + '</a>']);
@@ -228,6 +235,9 @@ function paginaLugar(x, lugares, foto) {
     sameAs: [webOk(x.web) ? x.web : null, igOk(x.ig) ? 'https://www.instagram.com/' + x.ig + '/' : null].filter(Boolean),
   };
   if (!negocio.sameAs.length) delete negocio.sameAs;
+  // Lo que cargó el lugar: tipo de cocina (gastronomía) y servicios (alojamiento)
+  if (deTipo('cocina').length && ['restaurante', 'cafe', 'bar', 'parador'].includes(x.cat)) negocio.servesCuisine = deTipo('cocina');
+  if (deTipo('servicio').length && x.cat === 'alojamiento') negocio.amenityFeature = deTipo('servicio').map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true }));
   return pagina({
     ruta: x.ruta, titulo: tituloLugar(x, tipo, loc), descripcion, cuerpo,
     imagen: foto ? BASE + foto : null, ld: [negocio, migasLd(migas)],

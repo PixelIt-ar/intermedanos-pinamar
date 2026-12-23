@@ -11,7 +11,6 @@ export const PHOTO_CREDITS = [
   { what: 'Salón de restaurante', where: 'Rubro Gastronomía', artist: 'Vyacheslav Argenberg', lic: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Old_Gagra,_Abkhazia,_Gagripsh_Restaurant_Wooden_Interior.jpg' },
   { what: 'Restaurante', where: 'Imperdible Tante', artist: 'Premeditated Chaos', lic: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:St._Lawrence_restaurant_interior_dining_area_view.jpg' },
   { what: 'Fiesta con DJ', where: 'UFO Point y rubro Agenda', artist: 'Vyacheslav Argenberg', lic: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:DJ_party_at_night,_Koh_Chang,_Thailand.jpg' },
-  { what: 'Sandboard en el médano', where: 'Jornada completa', artist: 'Collinsalex2', lic: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Sandboarding_on_the_dunes.jpg' },
   { what: 'Motocross en arena', where: 'Padok MX', artist: 'Ulrich Giraud', lic: 'CC BY-SA 3.0', page: 'https://commons.wikimedia.org/wiki/File:Jump_(241881881).jpeg' },
   { what: 'Cuatriciclos en las dunas', where: 'Novedad de Padok MX en el feed', artist: 'SaharaADV', lic: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Merzouga_dune_quad_tour.jpg' },
   { what: 'Plato de La Deriva', where: 'Feed La Deriva', artist: '@paradorladeriva', lic: 'Instagram del lugar', page: 'https://www.instagram.com/p/BfBfPwGBY-9/' },

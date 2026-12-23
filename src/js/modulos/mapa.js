@@ -3,8 +3,9 @@
 // L (Leaflet y markercluster) llega como global desde los <script> del <head>.
 
 import { CORREDOR_HABILITADO, CORREDOR_SEGURO_COORDS, FULL_GUIA_DATA } from '../datos/lugares.js';
+import { nombresOfertas } from '../datos/ofertas.js';
 import { CATS } from '../datos/rubros.js';
-import { closeModal, openModal, quickAction, switchTab } from '../base/ui.js';
+import { closeModal, quickAction, switchTab } from '../base/ui.js';
 import { catOf, coincide, esc, findPlace } from '../base/utils.js';
 import { contactoLink, contactosDe, contactosHtml } from './contacto.js';
 import { renderCategoryChips } from './filtros.js';
@@ -36,21 +37,14 @@ function createPinIcon(item, selected) {
 
 const POPUP_OPTS = { maxWidth: 260, autoPanPadding: [18, 18] };
 
-// Acción propia de la app: solo las dos sedes de la guardería tienen una
-export function popupCta(item) {
-  return item.id === 'g1' || item.id === 'g2' ? { k: 3, t: 'Programar salida' } : null;
-}
-
 // Los popups de Leaflet frenan la propagación del clic: por eso llaman a popupAct con números
 function buildPopupHtml(item) {
   const idx = FULL_GUIA_DATA.indexOf(item);
-  const cta = popupCta(item);
   return '<div class="pop"><span class="eyebrow">' + esc(item.badge) + '</span>' +
     '<strong>' + esc(item.name) + '</strong>' +
     '<span class="addr">' + esc(item.addr) + (item.approx ? ' · aprox.' : '') + '</span>' +
     (item.info ? '<p>' + esc(item.info) + '</p>' : '') +
     '<div class="pop__btns">' + (item.reservas ? '<button class="go" onclick="popupAct(1, ' + idx + ')">Reservar</button>' : '') + contactosHtml(item, 'pop__ct') +
-      (cta ? '<button class="go" onclick="popupAct(' + cta.k + ', ' + idx + ')">' + cta.t + '</button>' : '') +
       '<button onclick="popupAct(2, ' + idx + ')">+ Mi día</button>' +
     '</div></div>';
 }
@@ -60,7 +54,6 @@ export function popupAct(kind, idx) {
   if (!item) return;
   if (kind === 1) abrirReserva(item.id);
   else if (kind === 2) addPlaceToMyDay(item.name, item.addr, item.id);
-  else if (kind === 3) openModal('utv-modal');
 }
 
 function makeClusterGroup() {
@@ -165,12 +158,13 @@ export function updateSelectedMapCard(item) {
   set('map-selected-badge', item.badge);
   set('map-selected-title', item.name);
   set('map-selected-addr', item.addr + (item.approx ? ' · ubicación aproximada' : ''));
-  set('map-selected-sub', item.info);
+  const ofrece = nombresOfertas(item);
+  set('map-selected-sub', [item.info, ofrece.length ? 'Ofrece: ' + ofrece.join(', ') + '.' : ''].filter(Boolean).join(' '));
   const ct = document.getElementById('map-selected-contacto');
   if (ct) {
-    const cta = popupCta(item), cs = contactosDe(item);
-    ct.innerHTML = (item.reservas ? '<button class="btn" data-act="reservar" data-id="' + esc(item.id) + '">reservar</button>' : '') + (cta ? '<button class="btn" data-act="place-cta" data-id="' + item.id + '">' + cta.t.toLowerCase() + '</button>' : '') +
-      cs.map(function (c, i) { return contactoLink(c, i || cta || item.reservas ? 'pill' : 'btn'); }).join('') +
+    const cs = contactosDe(item);
+    ct.innerHTML = (item.reservas ? '<button class="btn" data-act="reservar" data-id="' + esc(item.id) + '">reservar</button>' : '') +
+      cs.map(function (c, i) { return contactoLink(c, i || item.reservas ? 'pill' : 'btn'); }).join('') +
       '<button class="pill" data-act="place-day" data-id="' + item.id + '">+ mi día</button>';
   }
   [[markerByIdMain, prev, false], [markerByIdHome, prev, false], [markerByIdMain, item, true], [markerByIdHome, item, true]].forEach(function (x) {
@@ -242,21 +236,6 @@ export function toggleGoogleMapTileLayer() {
     if (label) label.textContent = 'ver calles';
     quickAction('Vista satelital activada');
   }
-}
-
-export function triggerInAppSOSBeacon() {
-  closeModal('sos-modal');
-  switchTab('mapa');
-  setTimeout(function () {
-    if (!mainMap) return;
-    mainMap.invalidateSize();
-    L.marker([-37.0682, -56.8241], { icon: L.divIcon({ className: '', html: '<span class="pin-sos">SOS</span>', iconSize: [40, 40], iconAnchor: [20, 20] }) })
-      .addTo(mainMap)
-      .bindPopup('<div class="pop"><span class="eyebrow">Baliza activa</span><strong>Tu SOS</strong><p>El auxilio de la guardería sale hacia tu punto (simulado).</p></div>')
-      .openPopup();
-    mainMap.flyTo([-37.0682, -56.8241], 15);
-  }, 160);
-  quickAction('Baliza SOS activada en el mapa');
 }
 
 export function postWazeAlert(txt, lat, lng) {

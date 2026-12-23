@@ -5,14 +5,14 @@
 
 export const PADOK_URL = 'https://padok.pixelit.ar';
 
-// Próxima fecha del Enduro del Verano, que se corre a unos 20 km de la guardería
+// Próxima fecha del Enduro del Verano, que se corre a unos 20 km de Pinamar
 export const PADOK_EDV = {
   sede: 'Villa Gesell',
   desde: '2027-02-19',
   hasta: '2027-02-21',
   inscriptos: 612,
   categorias: ['Motos', 'Cuatriciclos', 'Enduro Damas'],
-  distanciaKm: 20, // desde la guardería, en línea recta
+  distanciaKm: 20, // desde Pinamar, en línea recta
   // Récord de la pista (12,5 km de arena y médanos vivos)
   recordPiloto: 'tomas-ferreyra',
   record: '4:12.104'

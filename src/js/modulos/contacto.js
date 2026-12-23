@@ -3,7 +3,9 @@
 
 import { esc, icon } from '../base/utils.js';
 
-const WA_GUARDERIA = '1138499989';
+// WhatsApp de contacto de la app (publicidad y pedidos de fotos). Hoy es el 11 3849-9989; cambiarlo acá
+// y en modales/credits.html cuando haya uno propio.
+const WA_CONTACTO = '1138499989';
 
 function waUrl(numero, mensaje) { return 'https://wa.me/549' + numero + '?text=' + encodeURIComponent(mensaje); }
 
@@ -26,7 +28,7 @@ export function contactosHtml(item, clase) {
   return contactosDe(item).map(function (c) { return contactoLink(c, clase); }).join('');
 }
 
-// Pedidos a la guardería (turnos, salidas): abre el chat con el mensaje escrito y la persona lo manda
-export function escribirALaGuarderia(mensaje) {
-  window.open(waUrl(WA_GUARDERIA, mensaje), '_blank', 'noopener');
+// Escribir a la app: abre el chat con el mensaje escrito y la persona lo manda
+export function escribirAIntermedanos(mensaje) {
+  window.open(waUrl(WA_CONTACTO, mensaje), '_blank', 'noopener');
 }

@@ -11,6 +11,9 @@
 .place__addr { font: 500 11.5px var(--font-mono); letter-spacing: 0.04em; color: var(--solis-ladrillo); text-transform: uppercase; }
 .place__txt { font-size: 13.5px; color: var(--solis-muted); }
 .place__approx { font: 500 10px var(--font-mono); letter-spacing: 0.1em; color: var(--solis-subtle); text-transform: uppercase; }
+/* Qué ofrece (lo cargó el lugar) */
+.place__of { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0; padding: 0; list-style: none; }
+.place__of li { padding: 4px 9px; border-radius: 999px; background: var(--solis-sand); font-size: 12px; font-weight: 600; color: var(--solis-charcoal); }
 .place__btns { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 6px; }
 /* Contacto propio de cada lugar */
 .cts { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 2px; }

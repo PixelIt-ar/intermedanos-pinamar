@@ -32,36 +32,18 @@
   <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
   <link rel="stylesheet" href="/app.css" />
   <script type="module" src="/app.js"></script>
-  <!-- Datos para buscadores: el sitio y la guardería (dirección, horario, teléfono y redes reales) -->
+  <!-- Datos para buscadores: el sitio, una guía general de la costa (cada lugar tiene los suyos en /lugares/) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://intermedanospinamar.com/#sitio",
-        "name": "Intermédanos Pinamar",
-        "alternateName": "Intermédanos",
-        "url": "https://intermedanospinamar.com/",
-        "inLanguage": "es-AR",
-        "publisher": { "@id": "https://intermedanospinamar.com/#guarderia" }
-      },
-      {
-        "@type": "AutomotiveBusiness",
-        "@id": "https://intermedanospinamar.com/#guarderia",
-        "name": "Guardería Intermédanos",
-        "description": "Guardería, alquileres, lavados, service, traslados y ventas de cuatriciclos y UTV en Pinamar.",
-        "url": "https://intermedanospinamar.com/",
-        "logo": "https://intermedanospinamar.com/img/logo-icono-180.png",
-        "image": "https://intermedanospinamar.com/img/compartir.jpg",
-        "telephone": "+542254513221",
-        "address": { "@type": "PostalAddress", "streetAddress": "De la Corvina 2047", "addressLocality": "Pinamar", "addressRegion": "Buenos Aires", "addressCountry": "AR" },
-        "geo": { "@type": "GeoCoordinates", "latitude": -37.10442, "longitude": -56.87487 },
-        "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "09:30", "closes": "20:30" }],
-        "areaServed": ["Pinamar", "Ostende", "Valeria del Mar", "Cariló"],
-        "sameAs": ["https://www.instagram.com/guarderiaintermedanos/", "https://guarderiaintermedanos.com/"]
-      }
-    ]
+    "@type": "WebSite",
+    "@id": "https://intermedanospinamar.com/#sitio",
+    "name": "Intermédanos Pinamar",
+    "alternateName": "Intermédanos",
+    "url": "https://intermedanospinamar.com/",
+    "inLanguage": "es-AR",
+    "description": "Guía de Pinamar, Ostende, Valeria del Mar y Cariló: paradores, restaurantes, alojamiento, agenda de eventos y un mapa propio con el contacto directo de cada lugar.",
+    "image": "https://intermedanospinamar.com/img/compartir.jpg"
   }
   </script>
 </head>
@@ -100,8 +82,6 @@
   <!-- incluir: modales/menu.html -->
   <!-- incluir: modales/buscar.html -->
   <!-- incluir: modales/ads.html -->
-  <!-- incluir: modales/utv.html -->
-  <!-- incluir: modales/sos.html -->
   <!-- incluir: modales/post.html -->
   <!-- incluir: modales/titular.html -->
   <!-- incluir: modales/lugar.html -->
@@ -110,7 +90,6 @@
   <!-- incluir: modales/borrar-cuenta.html -->
   <!-- incluir: modales/login.html -->
   <!-- incluir: modales/privacidad.html -->
-  <!-- incluir: modales/qr.html -->
   <!-- incluir: modales/report.html -->
   <!-- incluir: modales/hark.html -->
   <!-- incluir: modales/credits.html -->

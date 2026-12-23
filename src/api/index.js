@@ -2,6 +2,7 @@
 // Los pedidos que escriben exigen el encabezado x-req: un formulario de otro sitio no lo puede mandar (CSRF).
 
 import { crear, editar, misLugares, pendientes, publicos, reclamar, resolver } from './lugares.js';
+import { borrarOferta } from './ofertas.js';
 import { cambiar, delLugar, mias, pedir } from './reservas.js';
 import { abrirSesion, ahora, anotar, cerrarSesion, claveOk, fail, fono, hashClave, hoy, iguales, json, limite, parse, Resp, txt, usuarioDe } from './util.js';
 
@@ -57,6 +58,7 @@ async function rutas(req, env, url) {
   if (es('/admin/activar', 'POST')) return activarAdmin(db, env, u, b, ip);
   if (u.admin && es('/admin/pedidos', 'GET')) return pendientes(db);
   if (u.admin && m === 'POST' && (r = /^\/admin\/pedidos\/(\d{1,10})$/.exec(p))) return resolver(db, Number(r[1]), b);
+  if (u.admin && m === 'DELETE' && (r = /^\/admin\/ofertas\/(\d{1,10})$/.exec(p))) return borrarOferta(db, Number(r[1]));
   return fail('No existe.', 404);
 }
 

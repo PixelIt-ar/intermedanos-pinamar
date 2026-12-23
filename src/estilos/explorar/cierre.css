@@ -14,8 +14,6 @@
 .foot__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 26px; }
 .foot__guia { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .foot a, .foot button { color: inherit; background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.foot__soc { display: flex; gap: 16px; font-size: 20px; }
-.foot__soc a { text-decoration: none; }
 /* Firma de Pixel Studio, al final de todo */
 .foot__firma { display: flex; justify-content: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .foot__firma a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }

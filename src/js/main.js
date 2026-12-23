@@ -9,16 +9,16 @@ import { findFeed, findPlace, renderCounts } from './base/utils.js';
 import { abrirBuscador, clicFueraDelBuscador, elegirSugerencia, enviarBuscador, sugerir, teclaBuscador } from './modulos/buscar.js';
 import { addEventToMyDay, renderAgenda, renderAgendaPreview, setAgendaCat, setAgendaDay, setAgendaLoc } from './modulos/agenda.js';
 import { borrarMiCuenta, cambiarIngreso, cargarCuenta, conCuenta, enviarIngreso, ingresoSuelto, irACuenta, refrescarCuenta, salirDeLaCuenta } from './modulos/cuenta.js';
-import { abrirAdmin, abrirAgendaDelLugar, abrirFicha, activarAdmin, buscarMiLugar, elegirMiLugar, enviarFicha, enviarTitular, resolverPedido, responderPedido, soyDueno } from './modulos/duenos.js';
+import { abrirAdmin, abrirAgendaDelLugar, abrirFicha, activarAdmin, agregarOferta, alternarOferta, borrarOfertaAdmin, buscarMiLugar, elegirMiLugar, enviarFicha, enviarTitular, pintarOfertas, resolverPedido, responderPedido, soyDueno, teclaOferta, verOtrosTipos } from './modulos/duenos.js';
 import { bookFeedItem, createNewUserGastroPost, filterGastroPage, filterSocialCards, rerenderFeeds, toggleCardSaved } from './modulos/feed.js';
 import { cargarFichas } from './modulos/fichas.js';
 import { renderCategoryChips, renderLegend } from './modulos/filtros.js';
 import { jumpSearchFromHero, openGuiaWithCat, renderFullGuia, setGuiaCategory, setGuiaLoc, showMoreGuia } from './modulos/guia.js';
-import { filterMapMarkers, focusPinInsideOurWeb, initInAppMaps, openMapWithCategory, popupAct, popupCta, postWazeAlert, renderCorredor, renderMapSideList, toggleGoogleMapTileLayer, triggerInAppSOSBeacon, updateSelectedMapCard } from './modulos/mapa.js';
+import { filterMapMarkers, focusPinInsideOurWeb, initInAppMaps, openMapWithCategory, popupAct, postWazeAlert, renderCorredor, renderMapSideList, toggleGoogleMapTileLayer, updateSelectedMapCard } from './modulos/mapa.js';
 import { agregarPropio, addPlaceToMyDay, cambiarDelDia, cargarMiDia, quitarDelDia } from './modulos/mi-dia.js';
 import { renderPadok } from './modulos/padok.js';
 import { abrirReserva, cancelarReserva, enviarReserva } from './modulos/pedidos.js';
-import { bookTravesia, confirmUTVOrder, pickSeg, subscribeWhatsapp } from './modulos/reservas.js';
+import { subscribeWhatsapp } from './modulos/reservas.js';
 import { executeHarkVoicePlan, pedirPublicidad, renderCredits } from './modulos/varios.js';
 
 // Estado compartido entre módulos
@@ -30,13 +30,13 @@ window.__selectedMapPin = findPlace('p1') || FULL_GUIA_DATA[0];
 Object.assign(window, {
   abrirBuscador, enviarBuscador, sugerir, teclaBuscador,
   abrirFicha, activarAdmin, agregarPropio, borrarMiCuenta, buscarMiLugar, cambiarIngreso, elegirMiLugar,
-  enviarFicha, enviarIngreso, enviarReserva, enviarTitular, irACuenta, salirDeLaCuenta, soyDueno,
-  addPlaceToMyDay, bookTravesia, closeModal, confirmUTVOrder, createNewUserGastroPost, executeHarkVoicePlan,
+  enviarFicha, enviarIngreso, enviarReserva, enviarTitular, irACuenta, pintarOfertas, salirDeLaCuenta, soyDueno, teclaOferta,
+  addPlaceToMyDay, closeModal, createNewUserGastroPost, executeHarkVoicePlan,
   filterGastroPage, filterSocialCards, focusPinInsideOurWeb, jumpSearchFromHero,
-  openGuiaWithCat, openMapWithCategory, openModal, pedirPublicidad, pickSeg, popupAct,
+  openGuiaWithCat, openMapWithCategory, openModal, pedirPublicidad, popupAct,
   postWazeAlert, quickAction, renderFullGuia, renderMapSideList, scrollImperdibles, setAgendaCat,
   setAgendaDay, setAgendaLoc, setGuiaLoc, showMoreGuia, subscribeWhatsapp,
-  switchTab, toggleGoogleMapTileLayer, toggleSolisTheme, triggerInAppSOSBeacon
+  switchTab, toggleGoogleMapTileLayer, toggleSolisTheme
 });
 
 // Un solo manejador para los botones que arma el código (data-act + data-id)
@@ -52,7 +52,6 @@ document.addEventListener('click', function (e) {
   else if (act === 'mapa-rubro') openMapWithCategory(id);
   else if (act === 'guia-cat') setGuiaCategory(id);
   else if (act === 'place-day') { const p = findPlace(id); if (p) addPlaceToMyDay(p.name, p.addr, p.id); }
-  else if (act === 'place-cta') { const p = findPlace(id); const cta = p && popupCta(p); if (cta) popupAct(cta.k, FULL_GUIA_DATA.indexOf(p)); }
   else if (act === 'feed-save') toggleCardSaved(id);
   else if (act === 'feed-book') { const f = findFeed(id); if (f) bookFeedItem(f); }
   else if (act === 'feed-day') { const f = findFeed(id); if (f) addPlaceToMyDay(f.author, f.dishTitle, f.pinId); }
@@ -65,6 +64,10 @@ document.addEventListener('click', function (e) {
   else if (act === 'agenda-responder') responderPedido(el);
   else if (act === 'admin-aprobar') resolverPedido(id, true);
   else if (act === 'admin-rechazar') resolverPedido(id, false);
+  else if (act === 'admin-oferta-borrar') borrarOfertaAdmin(el);
+  else if (act === 'oferta') alternarOferta(el);
+  else if (act === 'oferta-agregar') agregarOferta();
+  else if (act === 'oferta-tipos') verOtrosTipos();
   else if (act === 'cuenta-crear') ingresoSuelto('crear');
   else if (act === 'cuenta-entrar') ingresoSuelto('entrar');
   else if (act === 'ir-cuenta') { closeModal('reserva-modal'); irACuenta(); }
