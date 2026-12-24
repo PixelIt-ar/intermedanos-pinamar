@@ -29,8 +29,9 @@ function createPinIcon(item, selected) {
   return L.divIcon({
     className: '',
     html: '<span class="pin' + (selected ? ' sel' : '') + '" style="--c:' + c + '" title="' + esc(item.name) + '"></span>',
-    iconSize: selected ? [30, 30] : [22, 22],
-    iconAnchor: selected ? [15, 15] : [11, 11],
+    // 24 px para tocar (el mínimo de accesibilidad) aunque el punto mida 22: .pin lleva 1 px de margen
+    iconSize: selected ? [30, 30] : [24, 24],
+    iconAnchor: selected ? [15, 15] : [12, 12],
     popupAnchor: [0, -12]
   });
 }

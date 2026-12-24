@@ -1,10 +1,10 @@
 /* Mapa (Leaflet): capa oscura, pines del mismo estilo, grupos con número */
 .tiles-dark { filter: invert(1) hue-rotate(180deg) brightness(0.92) saturate(0.35) contrast(0.92); }
 .leaflet-container { background: #121512; font-family: var(--font-sans); }
-.pin { display: block; width: 22px; height: 22px; border-radius: 50%; background: #101311; border: 2px solid var(--c); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); position: relative; transition: transform 0.15s ease; }
+.pin { display: block; width: 22px; height: 22px; margin: 1px; border-radius: 50%; background: #101311; border: 2px solid var(--c); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); position: relative; transition: transform 0.15s ease; }
 .pin::after { content: ""; position: absolute; inset: 0; margin: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .pin:hover { transform: scale(1.18); }
-.pin.sel { width: 30px; height: 30px; background: var(--solis-terracotta); border: 2px solid #101311; box-shadow: 0 0 0 9px rgba(224, 122, 95, 0.25); }
+.pin.sel { width: 30px; height: 30px; margin: 0; background: var(--solis-terracotta); border: 2px solid #101311; box-shadow: 0 0 0 9px rgba(224, 122, 95, 0.25); }
 .pin.sel::after { width: 10px; height: 10px; background: #101311; }
 .pin-alert { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--solis-arena); color: #101311; font: 700 15px var(--font-mono); box-shadow: 0 0 0 6px rgba(220, 201, 173, 0.25); }
 .clu { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #1B1F1B; border: 1.5px solid #E6D5B8; color: #F2EFE8; font: 700 12.5px var(--font-mono); box-shadow: 0 0 0 6px rgba(230, 213, 184, 0.1); }

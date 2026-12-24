@@ -15,6 +15,8 @@ import { build } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FULL_GUIA_DATA } from '../src/js/datos/lugares.js';
+import { AGENDA_EVENTS } from '../src/js/datos/agenda.js';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(RAIZ, 'src');
@@ -38,6 +40,7 @@ await build({
   entryPoints: [join(SRC, 'estilos', 'index.css')],
   outfile: join(DIST, 'app.css'),
   bundle: true,
+  external: ['/fonts/*'], // las fuentes se sirven de public/fonts/ (src/estilos/fuentes.css)
   charset: 'utf8',
   logLevel: 'warning',
 });
@@ -54,7 +57,13 @@ function armar(ruta, pila = []) {
     return armar(m[2], pila.concat(ruta)).split('\n').map((l) => (l ? m[1] + l : l)).join('\n');
   }).join('\n');
 }
-const html = armar('index.html') + '\n';
+// Los conteos de la portada ("Los 492 lugares", "87 eventos por venir") ya escritos: renderCounts() y
+// renderAgenda() los actualizan al cargar, pero si llegan vacíos el texto cambia de largo y la portada salta.
+const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+const conteo = (cat) => (cat === 'ALL' ? FULL_GUIA_DATA : FULL_GUIA_DATA.filter((x) => x.cat === cat)).length;
+const html = (armar('index.html') + '\n')
+  .replace(/(<(\w+)[^>]* data-count="([^"]+)"[^>]*>)(<\/\2>)/g, (_, abre, _tag, cat, cierra) => abre + conteo(cat) + cierra)
+  .replace(/(<b id="hero-eventos">)(<\/b>)/, (_, a, c) => a + AGENDA_EVENTS.filter((e) => e.date >= hoy).length + c);
 writeFileSync(join(DIST, 'index.html'), html);
 
 // ---------------------------------------------------------------- chequeos
@@ -116,16 +125,19 @@ if (errores.length) {
 }
 // ---------------------------------------------------------------- páginas para buscadores
 // Una por lugar, una por rubro, la guía, la agenda, 404, sitemap.xml y robots.txt (scripts/paginas.mjs)
-await build({
+// Su CSS va en línea en cada página (es chico y así no frena la primera pintura con otro pedido)
+const css = (await build({
   entryPoints: [join(SRC, 'estilos', 'paginas.css')],
-  outfile: join(DIST, 'paginas.css'),
+  outfile: 'paginas.css',
+  write: false,
   bundle: true,
+  external: ['/fonts/*'],
   minify: true,
   charset: 'utf8',
   logLevel: 'warning',
-});
+})).outputFiles[0].text;
 const { armarPaginas } = await import('./paginas.mjs');
-const paginas = await armarPaginas({ SRC, DIST });
+const paginas = await armarPaginas({ SRC, DIST, css });
 
 // 5) Los links internos de la app (href="/guia/", "/paradores/"...) tienen que existir en dist/
 for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {

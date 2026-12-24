@@ -15,9 +15,13 @@
   // Antes de `wrangler dev` y `wrangler deploy` se arma dist/ desde src/ y public/.
   // En dev se vuelve a armar cada vez que cambia algo en esas carpetas.
   "build": { "command": "node scripts/build.mjs", "watch_dir": ["src", "public"] },
-  // Cloudflare sirve directo lo que está en dist/ (página, app.js, app.css, fotos y páginas para buscadores).
-  // Las rutas que no son un archivo van al Worker: la API, y el resto recibe dist/404.html con estado 404.
-  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page" },
+  // Cloudflare sirve directo de dist/ las fotos, las fuentes, app.js y app.css. Lo demás (las páginas, la API y las
+  // rutas que no existen) pasa primero por el Worker: redirige con 301 a https://intermedanospinamar.com
+  // y sirve la página de dist/ (o 404.html con estado 404). Ver src/worker.js.
+  "assets": {
+    "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page",
+    "run_worker_first": ["/*", "!/img/*", "!/fonts/*", "!/app.js", "!/app.css"]
+  },
   // Cuentas, titulares y reservas. Las tablas están en migrations/ (npm run db en local, npm run db:prod en la real).
   "d1_databases": [
     { "binding": "DB", "database_name": "intermedanos-app", "database_id": "d2286caf-da5a-47f5-bf2d-6ffb4ba0be6f", "migrations_dir": "migrations" }

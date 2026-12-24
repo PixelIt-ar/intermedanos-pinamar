@@ -7,6 +7,8 @@
 //   /agenda/             los eventos de hoy en adelante (se rearma con la publicación diaria de la agenda)
 //   /404.html, sitemap.xml, robots.txt e img/sprite.svg (íconos y logo para estas páginas)
 //
+// Su CSS (src/estilos/paginas.css, lo arma build.mjs) va en línea en el <head> de cada una.
+//
 // Suma lo que publicaron los titulares en la app en vivo (GET /api/lugares): datos actualizados, lugares
 // nuevos y fichas verificadas. Sin red usa solo los datos del repo; SIN_FICHAS=1 lo saltea.
 // Lo corre scripts/build.mjs después de armar la app.
@@ -23,7 +25,7 @@ const BASE = 'https://intermedanospinamar.com';
 const LOCS = ['pinamar', 'ostende', 'valeria', 'carilo'];
 const ZONA = 'Pinamar, Ostende, Valeria y Cariló';
 // Con la versión según el contenido: el navegador guarda en memoria el sprite de los <use> y no lo vuelve a pedir
-let SPRITE = '/img/sprite.svg', CSS = '/paginas.css';
+let SPRITE = '/img/sprite.svg', CSS = '';
 const version = (s) => createHash('sha1').update(s).digest('hex').slice(0, 8);
 
 // Ruta, títulos y tipo de schema.org de cada rubro. "nombre" reemplaza al rótulo cuando el rótulo
@@ -44,7 +46,7 @@ const RUBROS = {
   servicio: { ruta: 'servicios', corto: 'Servicios e info útil', tipo: 'LocalBusiness', nombre: 'Servicio' },
 };
 
-export async function armarPaginas({ SRC, DIST }) {
+export async function armarPaginas({ SRC, DIST, css }) {
   const lugares = await conFichas(FULL_GUIA_DATA.map((x) => ({ ...x })));
   lugares.forEach((x) => { x.localidad = LOC_LABEL[x.localidad] ? x.localidad : inferLocalidad(x.addr); });
   ponerRutas(lugares);
@@ -58,7 +60,7 @@ export async function armarPaginas({ SRC, DIST }) {
   const sprite = readFileSync(join(SRC, 'pagina', 'iconos.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<svg[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg">');
   writeFileSync(join(DIST, 'img', 'sprite.svg'), sprite);
   SPRITE = '/img/sprite.svg?v=' + version(sprite);
-  CSS = '/paginas.css?v=' + version(readFileSync(join(DIST, 'paginas.css')));
+  CSS = css.trim();
 
   for (const x of lugares) {
     escribir(x.ruta, paginaLugar(x, lugares, fotos[x.id]));
@@ -303,13 +305,22 @@ function paginaAgenda(eventos, lugares) {
     (dias || '<p class="pg-lead">Por ahora no hay eventos cargados. Volvé en unos días.</p>');
   const ld = eventos.map((e) => {
     const lugar = e.pinId ? lugares.find((x) => x.id === e.pinId) : null;
+    const loc = LOC_LABEL[e.loc] || 'Pinamar', gratis = e.price === 'free';
+    // "Pinamar · lugar en la ficha": la agenda municipal no dice dónde; va el lugar del mapa o la localidad
+    const sitio = e.place && !/lugar en la ficha/i.test(e.place) ? e.place : lugar ? lugar.name : loc;
+    // Entradas: gratis = precio 0 con la ficha del evento; con ticketera, su link y el precio si es un número
+    const offers = gratis ? { '@type': 'Offer', url: webOk(e.url) ? e.url : undefined, price: 0, priceCurrency: 'ARS', availability: 'https://schema.org/InStock' }
+      : webOk(e.tickets) ? { '@type': 'Offer', url: e.tickets, price: precio(e.price), priceCurrency: precio(e.price) ? 'ARS' : undefined, availability: e.agotado ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } : undefined;
     return {
       '@type': 'Event', name: e.title, startDate: e.date + (horaOk(e.time) ? 'T' + e.time + ':00-03:00' : ''),
+      // Solo con los datos que hay (rubro, lugar, localidad, precio): no hay descripción propia del evento
+      description: [({ musica: 'Música', cultura: 'Cultura', deporte: 'Deporte', paseo: 'Paseo' }[e.cat] || 'Evento') + ' en ' + loc +
+        (sitio !== loc ? ', ' + sitio : '') + '.', gratis ? 'Entrada gratuita.' : ''].filter(Boolean).join(' '),
       eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      location: { '@type': 'Place', name: e.place || LOC_LABEL[e.loc] || 'Pinamar', address: { '@type': 'PostalAddress', streetAddress: lugar ? calle(lugar) || undefined : undefined, addressLocality: LOC_LABEL[e.loc] || 'Pinamar', addressRegion: 'Buenos Aires', addressCountry: 'AR' } },
+      location: { '@type': 'Place', name: sitio, address: { '@type': 'PostalAddress', streetAddress: lugar ? calle(lugar) || undefined : undefined, addressLocality: loc, addressRegion: 'Buenos Aires', addressCountry: 'AR' } },
       url: webOk(e.url) ? e.url : undefined,
-      isAccessibleForFree: e.price === 'free' ? true : undefined,
-      offers: webOk(e.tickets) ? { '@type': 'Offer', url: e.tickets, price: precio(e.price), priceCurrency: precio(e.price) ? 'ARS' : undefined } : undefined,
+      isAccessibleForFree: gratis ? true : undefined,
+      offers,
     };
   });
   return pagina({
@@ -330,6 +341,10 @@ function pagina404() {
 // ---------------------------------------------------------------- piezas
 function pagina({ ruta, titulo, descripcion, cuerpo, ld = [], imagen = null, noindex = false }) {
   const url = BASE + ruta, img = imagen || BASE + '/img/compartir.jpg';
+  // La página como parte del sitio (el WebSite y la Organization con @id están en el <head> de la portada)
+  if (!noindex) ld = [{ '@type': 'WebPage', '@id': url, url, name: titulo.replace(/ \| Intermédanos$/, ''), description: descripcion, inLanguage: 'es-AR',
+    isPartOf: { '@id': BASE + '/#sitio' }, publisher: { '@id': BASE + '/#organizacion' }, primaryImageOfPage: imagen ? { '@type': 'ImageObject', url: imagen } : undefined,
+    ...(ld[0]?.['@id']?.endsWith('#lugar') ? { mainEntity: { '@id': ld[0]['@id'] } } : {}) }, ...ld];
   const json = ld.length ? '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c') + '</script>\n' : '';
   const nav = (href, t, extra) => '<a href="' + href + '"' + (extra ? ' class="pg-nav__extra"' : '') + (ruta === href ? ' aria-current="page"' : '') + '>' + t + '</a>';
   return '<!DOCTYPE html>\n<html lang="es-AR">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
@@ -339,9 +354,9 @@ function pagina({ ruta, titulo, descripcion, cuerpo, ld = [], imagen = null, noi
     '<meta property="og:title" content="' + esc(titulo.replace(/ \| Intermédanos$/, '')) + '">\n<meta property="og:description" content="' + esc(descripcion) + '">\n' +
     '<meta property="og:url" content="' + url + '">\n<meta property="og:image" content="' + esc(img) + '">\n<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="theme-color" content="#F8F6F1">\n<link rel="icon" href="/img/logo-icono-48.png" sizes="48x48" type="image/png">\n<link rel="icon" href="/img/logo-icono.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="/img/logo-icono-180.png">\n' +
-    '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-    '<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Manrope:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">\n' +
-    '<link rel="stylesheet" href="' + CSS + '">\n' + json + '</head>\n<body>\n' +
+    // Fuentes propias (src/estilos/fuentes.css): las dos que usa casi todo el texto se piden antes de leer el CSS
+    '<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>\n' +
+    '<style>' + CSS + '</style>\n' + json + '</head>\n<body>\n' +
     '<header class="pg-top"><div class="pg-wrap"><a class="pg-logo" href="/" aria-label="Intermédanos Pinamar, inicio"><svg class="pg-logo__olas" aria-hidden="true"><use href="' + SPRITE + '#logo-olas"/></svg><svg class="pg-logo__nombre" aria-hidden="true"><use href="' + SPRITE + '#logo-nombre"/></svg></a>' +
       '<nav class="pg-nav" aria-label="Principal">' + nav('/guia/', 'Guía') + nav('/agenda/', 'Agenda') + nav('/#mapa', 'Mapa', true) + '<a class="pg-btn" href="/">Abrir la app</a></nav></div></header>\n' +
     '<main class="pg-main"><div class="pg-wrap">' + cuerpo + '</div></main>\n' + pie() + '</body>\n</html>\n';
@@ -350,7 +365,7 @@ function pagina({ ruta, titulo, descripcion, cuerpo, ld = [], imagen = null, noi
 function pie() {
   const rubros = CAT_ORDER.map((c) => '<li><a href="/' + RUBROS[c].ruta + '/">' + esc(RUBROS[c].corto) + '</a></li>').join('');
   return '<footer class="pg-pie"><div class="pg-wrap">' +
-    '<div><b>Guardería Intermédanos</b><p>Corvina 2047 y Av. Constitución 2243, Pinamar</p><p>Lunes a lunes de 9:30 a 20:30 · WhatsApp <a href="https://wa.me/5491138499989" target="_blank" rel="noopener">11 3849-9989</a></p>' +
+    '<div><b>Intermédanos Pinamar</b><p>Pinamar · Ostende · Valeria del Mar · Cariló</p><p>WhatsApp <a href="https://wa.me/5491136819232" target="_blank" rel="noopener">11 3681-9232</a></p>' +
       '<p><a href="/#tengo-un-lugar">¿Tenés un lugar? Sumalo a la guía</a></p></div>' +
     '<div><b>Guía de Pinamar</b><ul>' + rubros + '<li><a href="/agenda/">Agenda</a></li></ul></div>' +
     '<p class="pg-firma"><a href="https://pixelstudio.ar/" target="_blank" rel="noopener">Desarrollado por Pixel Studio</a></p></div></footer>\n';

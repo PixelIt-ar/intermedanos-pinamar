@@ -3,9 +3,9 @@
 
 import { esc, icon } from '../base/utils.js';
 
-// WhatsApp de contacto de la app (publicidad y pedidos de fotos). Hoy es el 11 3849-9989; cambiarlo acá
-// y en modales/credits.html cuando haya uno propio.
-const WA_CONTACTO = '1138499989';
+// WhatsApp de contacto de la app (publicidad, fotos y privacidad): 11 3681-9232. Si cambia, cambiarlo acá,
+// en modales/credits.html, modales/privacidad.html y el pie de scripts/paginas.mjs.
+const WA_CONTACTO = '1136819232';
 
 function waUrl(numero, mensaje) { return 'https://wa.me/549' + numero + '?text=' + encodeURIComponent(mensaje); }
 

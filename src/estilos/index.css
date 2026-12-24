@@ -1,5 +1,6 @@
 /* Estilos de la app. scripts/build.mjs los junta en dist/app.css en este orden,
    que es el orden de la cascada: una sección nueva va donde corresponda, no al final. */
+@import "./fuentes.css";
 @import "./tokens.css";
 @import "./base.css";
 @import "./componentes.css";
